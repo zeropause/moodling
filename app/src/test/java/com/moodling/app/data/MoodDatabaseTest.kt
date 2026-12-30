@@ -152,8 +152,19 @@ class MoodDatabaseTest {
         repository.save(date = "2025-06-11", mood = 3, description = "   ", today = today)
 
         assertEquals("", repository.getByDate("2025-06-10")?.description)
-        assertEquals("   ", repository.getByDate("2025-06-11")?.description)
+        assertEquals("", repository.getByDate("2025-06-11")?.description)
         assertTrue(repository.observeStories().first().isEmpty())
+    }
+
+    @Test
+    fun deskripsi_newline_saja_dirapikan_dan_tidak_masuk_cerita() = runTest {
+        repository.save(date = "2025-06-12", mood = 5, description = "\n  \n\t\n", today = today)
+        repository.save(date = "2025-06-13", mood = 6, description = "\n  Hari cerah  \n", today = today)
+
+        assertEquals("", repository.getByDate("2025-06-12")?.description)
+        assertEquals("Hari cerah", repository.getByDate("2025-06-13")?.description)
+        val stories = repository.observeStories().first()
+        assertEquals(listOf("2025-06-13"), stories.map { it.date })
     }
 
     @Test

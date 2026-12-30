@@ -50,6 +50,26 @@ Hanya satu palet. Angka dan label selalu tampil di panel, jadi mood tidak dibeda
 ## Tema
 Mengikuti tema terang/gelap HP sejak awal lewat `isSystemInDarkTheme()`, termasuk latar jendela saat aplikasi dibuka. Enam warna mood sama di kedua tema.
 
+## Arahan desain
+Karakter: jujur, tenang, pribadi, seperti buku harian yang diisi satu titik sehari. Arahan ini disusun dengan prinsip unslop oleh @heydamir (CC BY 4.0).
+
+- **Warna hanya milik mood.** Latar, teks, tombol, dan navigasi netral. Jangan pakai skema ungu bawaan Material atau dynamic color. Tanpa gradien, glow, bayangan, emoji, atau kartu pembungkus kalender.
+
+| Peran | Terang | Gelap |
+|---|---|---|
+| Latar | `#F7F7F5` | `#141415` |
+| Teks utama | `#1E1E1C` | `#EDEDEB` |
+| Teks sekunder | `#62625D` | `#A3A39E` |
+| Titik kosong | `#DEDEDA` | `#2E2E30` |
+
+- **Ciri khas:** titik yang punya deskripsi berlubang kecil di tengah, seperti manik-manik, dengan warna latar. Tanda yang sama dipakai di Cerita Mood. Jangan ada hiasan lain.
+- **Titik:** lingkaran penuh berukuran sama. Hari depan hanya garis tepi tipis. Hari ini diberi ring warna teks utama dengan celah. Di tema gelap, titik mood 1 diberi garis tepi tipis terang supaya merah pekatnya tetap terlihat.
+- **Huruf:** angka tahun memakai `FontFamily.Serif` 32sp; sisanya font sistem, 12sp ke atas, berat 400/500, angka tabular. Tanpa huruf kapital semua.
+- **Tata letak:** kelipatan 4dp, margin tepi 16dp. Kepala halaman: tahun di kiri, panah tahun sebelum/sesudah di kanan (area sentuh 48dp). Lalu label bulan, kisi, dan legenda. Label tanggal cukup 1, 5, 10, 15, 20, 25, 30. Tinggi baris mengisi layar dengan minimum 20dp; kalau layar pendek, kisi bisa digulir.
+- **Legenda:** enam titik dengan angka 1 sampai 6, dengan "Sangat buruk" di ujung kiri dan "Sangat baik" di ujung kanan.
+- **Teks antarmuka:** pendek, tanpa tanda seru, tanpa sapaan.
+- **Gerak:** hanya transisi warna singkat saat titik berubah. Tanpa animasi berulang.
+
 ## Layar (semua teks berbahasa Indonesia, di `strings.xml`)
 1. **Kalender (utama):** 12 kolom bulan x 31 baris tanggal, setahun terlihat sekaligus. Hari kosong abu-abu, tanggal yang tidak ada dibiarkan kosong, hari ini diberi ring, hari depan redup dan terkunci. Titik yang punya deskripsi diberi tanda kecil. Tahun bisa diganti.
 2. **Panel isi hari (bottom sheet):** tanggal lengkap, 6 pilihan mood, kolom multi-baris "Apa yang bikin kamu merasa begini?", simpan, hapus dengan konfirmasi, serta panah ke hari sebelum/sesudahnya. Mood wajib, deskripsi opsional tanpa batas panjang. Teks yang belum disimpan tidak boleh hilang diam-diam saat pindah hari, panel ditutup, atau layar diputar.

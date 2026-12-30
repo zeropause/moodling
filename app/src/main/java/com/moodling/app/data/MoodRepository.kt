@@ -17,7 +17,7 @@ class MoodRepository(
         val entry = MoodEntry(
             date = date,
             mood = mood,
-            description = description,
+            description = description.trim(),
             updatedAt = updatedAt,
         )
         dao.upsert(entry)

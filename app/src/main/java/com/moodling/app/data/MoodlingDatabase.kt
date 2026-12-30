@@ -16,7 +16,15 @@ abstract class MoodlingDatabase : RoomDatabase() {
     companion object {
         const val DATABASE_NAME = "moodling.db"
 
-        fun build(context: Context): MoodlingDatabase =
+        @Volatile
+        private var instance: MoodlingDatabase? = null
+
+        fun getInstance(context: Context): MoodlingDatabase =
+            instance ?: synchronized(this) {
+                instance ?: build(context).also { instance = it }
+            }
+
+        private fun build(context: Context): MoodlingDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 MoodlingDatabase::class.java,

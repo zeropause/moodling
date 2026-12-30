@@ -1,4 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Moodling</string>
+
+    <string name="previous_year">Tahun sebelumnya</string>
+    <string name="next_year">Tahun berikutnya</string>
+
+    <string name="mood_1_label">Sangat buruk</string>
+    <string name="mood_2_label">Buruk</string>
+    <string name="mood_3_label">Kurang</string>
+    <string name="mood_4_label">Lumayan</string>
+    <string name="mood_5_label">Baik</string>
+    <string name="mood_6_label">Sangat baik</string>
+
+    <string name="day_status_empty">belum diisi</string>
+    <string name="day_status_future">hari depan, terkunci</string>
+    <string name="day_status_today">hari ini</string>
+    <string name="day_status_has_description">ada deskripsi</string>
+    <string name="day_content_description">%1$d %2$s %3$d, %4$s</string>
+
+    <string-array name="month_initials">
+        <item>J</item>
+        <item>F</item>
+        <item>M</item>
+        <item>A</item>
+        <item>M</item>
+        <item>J</item>
+        <item>J</item>
+        <item>A</item>
+        <item>S</item>
+        <item>O</item>
+        <item>N</item>
+        <item>D</item>
+    </string-array>
+
+    <string-array name="month_names">
+        <item>Januari</item>
+        <item>Februari</item>
+        <item>Maret</item>
+        <item>April</item>
+        <item>Mei</item>
+        <item>Juni</item>
+        <item>Juli</item>
+        <item>Agustus</item>
+        <item>September</item>
+        <item>Oktober</item>
+        <item>November</item>
+        <item>Desember</item>
+    </string-array>
 </resources>
