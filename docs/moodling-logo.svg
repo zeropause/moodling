@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" role="img" aria-label="Moodling">
+<rect x="18" y="18" width="72" height="72" rx="18.7" fill="#F7F7F5"/>
+<path fill="#8B1E1E" fill-rule="evenodd" d="M26.7,44.5a8.3,8.3 0 1,0 16.6,0a8.3,8.3 0 1,0 -16.6,0z"/>
+<path fill="#D9572B" fill-rule="evenodd" d="M45.7,44.5a8.3,8.3 0 1,0 16.6,0a8.3,8.3 0 1,0 -16.6,0z"/>
+<path fill="#E9A23B" fill-rule="evenodd" d="M64.7,44.5a8.3,8.3 0 1,0 16.6,0a8.3,8.3 0 1,0 -16.6,0z"/>
+<path fill="#A9C46C" fill-rule="evenodd" d="M26.7,63.5a8.3,8.3 0 1,0 16.6,0a8.3,8.3 0 1,0 -16.6,0z"/>
+<path fill="#3F9C8F" fill-rule="evenodd" d="M45.7,63.5a8.3,8.3 0 1,0 16.6,0a8.3,8.3 0 1,0 -16.6,0zM51,63.5a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z"/>
+<path fill="#2F6FB5" fill-rule="evenodd" d="M64.7,63.5a8.3,8.3 0 1,0 16.6,0a8.3,8.3 0 1,0 -16.6,0z"/>
+</svg>

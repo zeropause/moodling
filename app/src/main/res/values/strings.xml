@@ -17,6 +17,34 @@
     <string name="day_status_today">hari ini</string>
     <string name="day_status_has_description">ada deskripsi</string>
     <string name="day_content_description">%1$d %2$s %3$d, %4$s</string>
+    <string name="day_action_open">Buka catatan</string>
+
+    <string name="editor_previous_day">Hari sebelumnya</string>
+    <string name="editor_next_day">Hari berikutnya</string>
+    <string name="editor_description_placeholder">Apa yang bikin kamu merasa begini?</string>
+    <string name="editor_pick_mood_hint">Pilih mood dulu</string>
+    <string name="editor_mood_option_description">%1$d, %2$s</string>
+    <string name="editor_save">Simpan</string>
+    <string name="editor_delete">Hapus</string>
+    <string name="editor_cancel">Batal</string>
+    <string name="editor_delete_title">Hapus catatan ini?</string>
+    <string name="editor_delete_message">Mood dan deskripsi pada hari ini akan dihapus.</string>
+    <string name="editor_unsaved_title">Perubahan belum disimpan</string>
+    <string name="editor_unsaved_message">Tulisanmu di tanggal ini belum disimpan.</string>
+    <string name="editor_unsaved_discard">Buang</string>
+    <string name="editor_unsaved_keep_writing">Lanjut menulis</string>
+    <string name="editor_save_error">Gagal menyimpan. Coba lagi.</string>
+    <string name="editor_delete_error">Gagal menghapus. Coba lagi.</string>
+
+    <string-array name="day_of_week_names">
+        <item>Senin</item>
+        <item>Selasa</item>
+        <item>Rabu</item>
+        <item>Kamis</item>
+        <item>Jumat</item>
+        <item>Sabtu</item>
+        <item>Minggu</item>
+    </string-array>
 
     <string-array name="month_initials">
         <item>J</item>

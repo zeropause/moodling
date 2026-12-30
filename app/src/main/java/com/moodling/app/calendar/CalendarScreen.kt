@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,13 +12,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -49,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.moodling.app.R
 import com.moodling.app.ui.theme.MoodlingTheme
 import com.moodling.app.ui.theme.moodColor
+import java.time.LocalDate
 
 private val VisibleDayLabels = setOf(1, 5, 10, 15, 20, 25, 30)
 private val DayLabelColumnWidth = 24.dp
@@ -60,6 +65,7 @@ fun CalendarScreen(
     state: CalendarUiState,
     onPreviousYear: () -> Unit,
     onNextYear: () -> Unit,
+    onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = MoodlingTheme.palette
@@ -78,7 +84,7 @@ fun CalendarScreen(
         modifier = modifier
             .fillMaxSize()
             .background(palette.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         YearHeader(
@@ -124,6 +130,7 @@ fun CalendarScreen(
                         cellWidth = cellWidth,
                         monthNames = monthNames,
                         moodLabels = moodLabels,
+                        onDayClick = onDayClick,
                     )
                 }
             }
@@ -275,6 +282,7 @@ private fun CalendarDayRow(
     cellWidth: Dp,
     monthNames: Array<String>,
     moodLabels: Array<String>,
+    onDayClick: (LocalDate) -> Unit,
 ) {
     val palette = MoodlingTheme.palette
     Row(
@@ -311,6 +319,7 @@ private fun CalendarDayRow(
                 height = rowHeight,
                 monthName = monthNames[cell.month - 1],
                 moodLabels = moodLabels,
+                onDayClick = onDayClick,
             )
         }
     }
@@ -324,6 +333,7 @@ private fun DayDotCell(
     height: Dp,
     monthName: String,
     moodLabels: Array<String>,
+    onDayClick: (LocalDate) -> Unit,
 ) {
     val palette = MoodlingTheme.palette
 
@@ -362,6 +372,9 @@ private fun DayDotCell(
         year,
         statusParts,
     )
+    val openLabel = stringResource(R.string.day_action_open)
+    val cellDate = cell.date
+    val isClickable = cellDate != null && cell.status != DayCellStatus.FUTURE
 
     val targetFillColor = when (cell.status) {
         DayCellStatus.FILLED -> moodColor(cell.mood ?: 1)
@@ -377,6 +390,17 @@ private fun DayDotCell(
     Canvas(
         modifier = Modifier
             .size(width = width, height = height)
+            .then(
+                if (isClickable) {
+                    Modifier.clickable(
+                        role = Role.Button,
+                        onClickLabel = openLabel,
+                        onClick = { onDayClick(cellDate) },
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .semantics { contentDescription = description },
     ) {
         val minDimension = size.minDimension

@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 val MoodColor1 = Color(0xFF8B1E1E)
 val MoodColor2 = Color(0xFFD9572B)
@@ -26,7 +27,17 @@ val MoodColors: List<Color> = listOf(
     MoodColor6,
 )
 
+private val ContrastLightText = Color(0xFFFFFFFF)
+private val ContrastDarkText = Color(0xFF1E1E1C)
+
 fun moodColor(mood: Int): Color = MoodColors[(mood - 1).coerceIn(0, MoodColors.lastIndex)]
+
+fun contrastTextColor(background: Color): Color {
+    val bgLum = background.luminance()
+    val whiteContrast = (1.0f + 0.05f) / (bgLum + 0.05f)
+    val darkContrast = (bgLum + 0.05f) / (ContrastDarkText.luminance() + 0.05f)
+    return if (whiteContrast >= darkContrast) ContrastLightText else ContrastDarkText
+}
 
 @Immutable
 data class MoodlingPalette(

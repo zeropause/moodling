@@ -94,8 +94,29 @@ Layar Kalender dari data database. Lolos jika tes tahun kabisat, tanggal yang ti
 ### Fase 4: panel mood dan deskripsi
 Panel lengkap. Lolos jika data tetap ada setelah aplikasi ditutup paksa dan teks yang belum disimpan terlindungi.
 
-### Fase 5: penyelesaian
-Cerita Mood, ikon aplikasi (adaptive icon), pemeriksaan akhir dark mode di semua layar, label TalkBack, export/import JSON lewat pemilih file sistem (import divalidasi seluruhnya sebelum menulis, dan meminta konfirmasi sebelum menimpa), serta README. Lolos jika alur lengkap berjalan di emulator atau HP.
+### Fase 5: kalender per bulan
+Menggantikan kisi 12 x 31 dari fase 3. Bagian ini mengalahkan deskripsi kisi lama di "Layar" dan "Arahan desain"; aturan warna, lubang cerita, ring hari ini, dan hari depan tetap sama.
+
+- **Tampilan tahun:** 12 blok bulan, 3 kolom x 4 baris. Tiap blok punya nama bulan singkat (Jan, Feb, Mar, Apr, Mei, Jun, Jul, Agu, Sep, Okt, Nov, Des) di atas kisi 7 kolom. Kolom adalah hari, mulai Minggu, jadi tanggal 1 bergeser sesuai harinya. Setahun terlihat sekaligus tanpa digulir di layar 393x851dp.
+- **Tampilan bulan:** mengetuk satu blok membuka bulan itu dengan titik besar bernomor tanggal, label hari (Min sampai Sab), dan panah bulan sebelum/sesudah. Mengetuk titik membuka panel hari. Tombol kembali menuju tampilan tahun.
+- Di tampilan tahun, area sentuhnya adalah blok bulan, bukan titik, karena titiknya terlalu kecil untuk jari.
+- Bulan setelah bulan ini tidak bisa dibuka. Tampilan dan bulan terpilih bertahan saat layar diputar.
+
+Lolos jika tes posisi tanggal 1, bulan 6 minggu, Februari kabisat dan bukan, serta pergantian Desember ke Januari berhasil, dan kedua tampilan sudah dicek di HP.
+
+### Fase 6: kalender goal
+Pengguna membuat goal bernama dengan tanggal mulai dan tanggal target, lalu melihat setiap hari menuju target sebagai titik berwarna mood.
+
+- **Tabel `goals`:** `id` (kunci otomatis), `name` (wajib, tidak kosong), `startDate` dan `targetDate` (TEXT ISO; target setelah mulai). Room naik ke versi 2 dengan migrasi 1 ke 2 yang dites; tabel `entries` tidak berubah dan tidak boleh hilang.
+- **Mood tidak disalin.** Titik goal membaca `entries` yang sama dengan kalender, jadi mengisi mood di satu tempat langsung tampil di tempat lain.
+- **Daftar goal:** nama, sisa hari, dan persen. Bisa lebih dari satu goal. Tambah, ubah, dan hapus dengan konfirmasi; menghapus goal tidak menghapus mood.
+- **Layar goal:** nama, satu titik per hari dari mulai sampai target (keduanya dihitung), lalu "64 hari lagi · 28%". Aturan warna, lubang cerita, ring hari ini, dan hari depan sama dengan kalender. Mengetuk hari ini atau hari lampau membuka panel hari.
+- **Hitungan:** sisa hari = target dikurangi hari ini, minimal 0. Persen = hari yang sudah lewat dibagi jumlah hari dari mulai ke target, dibulatkan ke bawah, dibatasi 0 sampai 100. Sebelum tanggal mulai tampil "Belum mulai"; setelah target tampil "Selesai".
+
+Lolos jika tes hitungan (hari mulai, tengah, target, sebelum, sesudah, lintas tahun, kabisat), validasi, dan migrasi berhasil, serta sudah dicek di HP.
+
+### Fase 7: penyelesaian
+Cerita Mood, pemeriksaan akhir dark mode di semua layar, label TalkBack, export/import JSON (mood dan goal) lewat pemilih file sistem (import divalidasi seluruhnya sebelum menulis, dan meminta konfirmasi sebelum menimpa), serta README. Lolos jika alur lengkap berjalan di emulator atau HP.
 
 ## Di luar cakupan
-Notifikasi pengingat, grafik statistik, foto, widget, kunci PIN, ganti tema palet, dan beberapa catatan per hari.
+Notifikasi pengingat, grafik statistik, foto, widget, wallpaper layar kunci, kunci PIN, ganti tema palet, dan beberapa catatan per hari.
