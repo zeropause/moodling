@@ -29,8 +29,23 @@ val MoodColors: List<Color> = listOf(
 
 private val ContrastLightText = Color(0xFFFFFFFF)
 private val ContrastDarkText = Color(0xFF1E1E1C)
+private val DarkThemeMood1Outline = Color(0x80EDEDEB)
+private val LightThemeMoodOutline = Color(0x991E1E1C)
 
 fun moodColor(mood: Int): Color = MoodColors[(mood - 1).coerceIn(0, MoodColors.lastIndex)]
+
+/**
+ * Garis tepi tipis untuk menjaga kontras tanda mood >= 3:1 terhadap latar
+ * tanpa mengubah keenam warna mood:
+ * - Tema gelap: mood 1 (#8B1E1E) pada #141415 memiliki rasio ~2.07:1.
+ * - Tema terang: mood 3 (#E9A23B, ~2.04:1) dan mood 4 (#A9C46C, ~1.82:1) pada #F7F7F5;
+ *   #991E1E1C setelah dicampur dengan #F7F7F5 memiliki rasio ~4.32:1.
+ */
+fun moodOutlineColor(mood: Int, isDark: Boolean): Color? = when {
+    isDark && mood == 1 -> DarkThemeMood1Outline
+    !isDark && (mood == 3 || mood == 4) -> LightThemeMoodOutline
+    else -> null
+}
 
 fun contrastTextColor(background: Color): Color {
     val bgLum = background.luminance()

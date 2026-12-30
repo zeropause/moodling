@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -48,6 +49,7 @@ import com.moodling.app.R
 import com.moodling.app.ui.theme.MoodlingTheme
 import com.moodling.app.ui.theme.contrastTextColor
 import com.moodling.app.ui.theme.moodColor
+import com.moodling.app.ui.theme.moodOutlineColor
 import java.time.LocalDate
 
 private const val YEAR_GRID_COLUMNS = 3
@@ -57,7 +59,6 @@ private val YearMinRowGap = 12.dp
 private val YearBlockLabelHeight = 20.dp
 private val MonthMinRowHeight = 56.dp
 private val MonthMaxRowHeight = 80.dp
-private val MoodOutlineColorLight = Color(0x80EDEDEB)
 
 @Composable
 fun CalendarScreen(
@@ -142,6 +143,8 @@ private fun YearCalendarContent(
                 .weight(1f),
         ) {
             val density = LocalDensity.current
+            val scaledLabelHeightDp = with(density) { (13.sp * 1.45f).toDp() }
+            val yearBlockLabelHeightDp = maxOf(YearBlockLabelHeight, scaledLabelHeightDp)
             val availableWidthPx = with(density) { (maxWidth - YearColumnGap * (YEAR_GRID_COLUMNS - 1)).toPx().toInt() }
             val blockWidthPx = maxOf(0, availableWidthPx / YEAR_GRID_COLUMNS)
             val dotCellPx = maxOf(1, blockWidthPx / DAYS_IN_WEEK)
@@ -150,7 +153,7 @@ private fun YearCalendarContent(
             val gridHeightDp = with(density) { (dotCellPx * MAX_WEEKS_IN_MONTH).toDp() }
 
             val availableHeightPx = with(density) { maxHeight.toPx().toInt() }
-            val blockHeightPx = with(density) { (YearBlockLabelHeight + 4.dp + gridHeightDp).roundToPx() }
+            val blockHeightPx = with(density) { (yearBlockLabelHeightDp + 4.dp + gridHeightDp).roundToPx() }
             val minRowGapPx = with(density) { YearMinRowGap.roundToPx() }
             val remainingHeightPx = availableHeightPx - (YEAR_GRID_ROWS * blockHeightPx)
             val rowGapPx = if (YEAR_GRID_ROWS > 1) {
@@ -180,6 +183,7 @@ private fun YearCalendarContent(
                                 fullName = monthNames[blockIndex],
                                 blockWidth = blockWidthDp,
                                 gridHeight = gridHeightDp,
+                                labelHeight = yearBlockLabelHeightDp,
                                 cellSize = dotCellDp,
                                 onClick = { onMonthClick(block.month) },
                             )
@@ -198,6 +202,7 @@ private fun MonthMiniBlock(
     fullName: String,
     blockWidth: Dp,
     gridHeight: Dp,
+    labelHeight: Dp,
     cellSize: Dp,
     onClick: () -> Unit,
 ) {
@@ -239,7 +244,7 @@ private fun MonthMiniBlock(
     ) {
         Text(
             text = shortName,
-            modifier = Modifier.height(YearBlockLabelHeight),
+            modifier = Modifier.height(labelHeight),
             style = TextStyle(
                 color = labelColor,
                 fontSize = 13.sp,
@@ -294,9 +299,9 @@ private fun MonthMiniBlock(
                                     radius = dotRadius,
                                     center = center,
                                 )
-                                if (palette.isDark && cell.mood == 1) {
+                                moodOutlineColor(cell.mood ?: 1, palette.isDark)?.let { outline ->
                                     drawCircle(
-                                        color = MoodOutlineColorLight,
+                                        color = outline,
                                         radius = dotRadius,
                                         center = center,
                                         style = Stroke(width = outlineStroke),
@@ -537,9 +542,9 @@ private fun MonthDayCell(
                             radius = dotRadiusPx,
                             center = center,
                         )
-                        if (palette.isDark && cell.mood == 1) {
+                        moodOutlineColor(cell.mood ?: 1, palette.isDark)?.let { outline ->
                             drawCircle(
-                                color = MoodOutlineColorLight,
+                                color = outline,
                                 radius = dotRadiusPx,
                                 center = center,
                                 style = Stroke(width = 1.dp.toPx()),
@@ -582,9 +587,9 @@ private fun MonthDayCell(
                     val radius = size.minDimension / 2f
                     val beadColor = moodColor(cell.mood ?: 1)
                     drawCircle(color = beadColor, radius = radius)
-                    if (palette.isDark && cell.mood == 1) {
+                    moodOutlineColor(cell.mood ?: 1, palette.isDark)?.let { outline ->
                         drawCircle(
-                            color = MoodOutlineColorLight,
+                            color = outline,
                             radius = radius,
                             style = Stroke(width = 0.75.dp.toPx()),
                         )
@@ -617,6 +622,7 @@ private fun YearHeader(
     ) {
         Text(
             text = year.toString(),
+            modifier = Modifier.semantics { heading() },
             style = TextStyle(
                 color = palette.textPrimary,
                 fontFamily = FontFamily.Serif,
@@ -713,6 +719,7 @@ private fun MonthHeader(
         ) {
             Text(
                 text = monthName,
+                modifier = Modifier.semantics { heading() },
                 style = TextStyle(
                     color = palette.textPrimary,
                     fontFamily = FontFamily.Serif,
@@ -822,9 +829,9 @@ internal fun MoodLegend(
                     Canvas(modifier = Modifier.size(12.dp)) {
                         val radius = size.minDimension / 2f
                         drawCircle(color = moodColor(mood), radius = radius)
-                        if (palette.isDark && mood == 1) {
+                        moodOutlineColor(mood, palette.isDark)?.let { outline ->
                             drawCircle(
-                                color = MoodOutlineColorLight,
+                                color = outline,
                                 radius = radius - 0.5.dp.toPx(),
                                 style = Stroke(width = 1.dp.toPx()),
                             )

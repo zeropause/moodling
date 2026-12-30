@@ -25,6 +25,7 @@ import java.time.LocalDate
 enum class AppTab {
     CALENDAR,
     GOAL,
+    STORY,
 }
 
 data class GoalDetailUiState(

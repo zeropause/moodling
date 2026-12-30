@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -39,6 +40,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -51,10 +53,10 @@ import com.moodling.app.calendar.DayCellStatus
 import com.moodling.app.calendar.MoodLegend
 import com.moodling.app.ui.theme.MoodlingTheme
 import com.moodling.app.ui.theme.moodColor
+import com.moodling.app.ui.theme.moodOutlineColor
 import java.time.LocalDate
 
 private const val GOAL_GRID_COLUMNS = 10
-private val DarkMood1Outline = Color(0x80EDEDEB)
 
 @Composable
 fun GoalDetailScreen(
@@ -96,7 +98,7 @@ fun GoalDetailScreen(
         ) {
             Row(
                 modifier = Modifier
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
                     .clickable(
                         role = Role.Button,
                         onClickLabel = backDesc,
@@ -123,14 +125,14 @@ fun GoalDetailScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(
                     onClick = onEdit,
-                    modifier = Modifier.height(48.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = palette.textSecondary),
                 ) {
                     Text(text = stringResource(R.string.goal_edit), fontSize = 14.sp)
                 }
                 TextButton(
                     onClick = onDelete,
-                    modifier = Modifier.height(48.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = palette.textSecondary),
                 ) {
                     Text(text = stringResource(R.string.goal_delete), fontSize = 14.sp)
@@ -140,6 +142,7 @@ fun GoalDetailScreen(
 
         Text(
             text = detail.goal.name,
+            modifier = Modifier.semantics { heading() },
             style = TextStyle(
                 color = palette.textPrimary,
                 fontFamily = FontFamily.Serif,
@@ -301,9 +304,9 @@ private fun GoalDayDot(
                         radius = dotRadius,
                         center = center,
                     )
-                    if (palette.isDark && cell.mood == 1) {
+                    moodOutlineColor(cell.mood ?: 1, palette.isDark)?.let { outline ->
                         drawCircle(
-                            color = DarkMood1Outline,
+                            color = outline,
                             radius = dotRadius,
                             center = center,
                             style = Stroke(width = 1.dp.toPx()),

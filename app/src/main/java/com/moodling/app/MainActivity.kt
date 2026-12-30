@@ -3,8 +3,10 @@ package com.moodling.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -27,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +40,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.moodling.app.backup.BackupRepository
+import com.moodling.app.backup.BackupSheet
+import com.moodling.app.backup.BackupViewModel
 import com.moodling.app.calendar.CalendarScreen
 import com.moodling.app.calendar.CalendarViewMode
 import com.moodling.app.calendar.CalendarViewModel
@@ -50,7 +56,11 @@ import com.moodling.app.goal.GoalFormSheet
 import com.moodling.app.goal.GoalListScreen
 import com.moodling.app.goal.GoalRepository
 import com.moodling.app.goal.GoalViewModel
+import com.moodling.app.story.StoryScreen
+import com.moodling.app.story.groupStoriesByMonth
 import com.moodling.app.ui.theme.MoodlingTheme
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
 
@@ -67,6 +77,11 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val backupViewModel: BackupViewModel by viewModels {
+        val database = MoodlingDatabase.getInstance(applicationContext)
+        BackupViewModel.factory(BackupRepository(database))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -80,22 +95,48 @@ class MainActivity : ComponentActivity() {
                 val goalFormState by goalViewModel.formState.collectAsState()
                 val deleteConfirmGoal by goalViewModel.deleteConfirmGoal.collectAsState()
                 val deleteError by goalViewModel.deleteError.collectAsState()
+                val backupState by backupViewModel.uiState.collectAsState()
                 var activeTab by rememberSaveable { mutableStateOf(AppTab.CALENDAR) }
 
-                val isOverlayOpen = editorState != null || goalFormState != null
+                val storyGroupsFlow = remember {
+                    val database = MoodlingDatabase.getInstance(applicationContext)
+                    MoodRepository(database.moodEntryDao())
+                        .observeStories()
+                        .map { entries -> groupStoriesByMonth(entries) }
+                }
+                val storyGroups by storyGroupsFlow.collectAsState(initial = emptyList())
+
+                // Didaftarkan di level Activity agar tetap menerima hasil saat aktivitas dibuat ulang.
+                val exportLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.CreateDocument("application/json"),
+                ) { uri ->
+                    if (uri != null) {
+                        backupViewModel.exportToUri(contentResolver, uri)
+                    }
+                }
+                val importLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenDocument(),
+                ) { uri ->
+                    if (uri != null) {
+                        backupViewModel.inspectImportUri(contentResolver, uri)
+                    }
+                }
+
+                val isOverlayOpen = editorState != null || goalFormState != null || backupState.isSheetVisible
                 val showTabs = (activeTab == AppTab.CALENDAR && calendarState.viewMode == CalendarViewMode.YEAR) ||
-                    (activeTab == AppTab.GOAL && selectedGoalDetail == null)
+                    (activeTab == AppTab.GOAL && selectedGoalDetail == null) ||
+                    activeTab == AppTab.STORY
 
                 BackHandler(
                     enabled = !isOverlayOpen && (
-                        activeTab == AppTab.GOAL || calendarState.viewMode == CalendarViewMode.MONTH
+                        activeTab != AppTab.CALENDAR || calendarState.viewMode == CalendarViewMode.MONTH
                         ),
                 ) {
                     when {
                         activeTab == AppTab.GOAL && selectedGoalDetail != null -> {
                             goalViewModel.closeGoalDetail()
                         }
-                        activeTab == AppTab.GOAL -> {
+                        activeTab == AppTab.GOAL || activeTab == AppTab.STORY -> {
                             activeTab = AppTab.CALENDAR
                         }
                         calendarState.viewMode == CalendarViewMode.MONTH -> {
@@ -145,6 +186,13 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             }
+                            AppTab.STORY -> StoryScreen(
+                                groups = storyGroups,
+                                onEntryClick = { date ->
+                                    calendarViewModel.openDay(date, syncCalendarSelection = false)
+                                },
+                                onOpenBackup = backupViewModel::openSheet,
+                            )
                         }
                     }
 
@@ -195,6 +243,27 @@ class MainActivity : ComponentActivity() {
                         onDismiss = goalViewModel::dismissDeleteGoal,
                     )
                 }
+
+                if (backupState.isSheetVisible) {
+                    BackupSheet(
+                        state = backupState,
+                        onExportClick = {
+                            if (!backupState.isBusy) {
+                                exportLauncher.launch("moodling-${LocalDate.now()}.json")
+                            }
+                        },
+                        onImportClick = {
+                            if (!backupState.isBusy) {
+                                importLauncher.launch(
+                                    arrayOf("application/json", "text/plain", "application/octet-stream"),
+                                )
+                            }
+                        },
+                        onDismiss = backupViewModel::closeSheet,
+                        onConfirmImport = backupViewModel::confirmImport,
+                        onDismissImportConfirm = backupViewModel::dismissImportConfirm,
+                    )
+                }
             }
         }
     }
@@ -222,7 +291,7 @@ private fun AppTabBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .heightIn(min = 48.dp)
                 .selectableGroup(),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
@@ -237,6 +306,12 @@ private fun AppTabBar(
                 label = stringResource(R.string.tab_goal),
                 selected = activeTab == AppTab.GOAL,
                 onClick = { onSelectTab(AppTab.GOAL) },
+                modifier = Modifier.weight(1f),
+            )
+            AppTabItem(
+                label = stringResource(R.string.tab_story),
+                selected = activeTab == AppTab.STORY,
+                onClick = { onSelectTab(AppTab.STORY) },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -254,7 +329,7 @@ private fun AppTabItem(
 
     Box(
         modifier = modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .selectable(
                 selected = selected,
                 role = Role.Tab,

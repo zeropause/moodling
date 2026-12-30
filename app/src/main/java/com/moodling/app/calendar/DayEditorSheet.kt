@@ -60,9 +60,8 @@ import com.moodling.app.R
 import com.moodling.app.ui.theme.MoodlingTheme
 import com.moodling.app.ui.theme.contrastTextColor
 import com.moodling.app.ui.theme.moodColor
+import com.moodling.app.ui.theme.moodOutlineColor
 import java.time.LocalDate
-
-private val DarkMood1Outline = Color(0x80EDEDEB)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -548,13 +547,15 @@ private fun MoodSelectorRow(
                         radius = dotRadius,
                         center = center,
                     )
-                    if (palette.isDark && mood == 1 && !isSelected) {
-                        drawCircle(
-                            color = DarkMood1Outline,
-                            radius = dotRadius,
-                            center = center,
-                            style = Stroke(width = 1.dp.toPx()),
-                        )
+                    if (!isSelected) {
+                        moodOutlineColor(mood, palette.isDark)?.let { outline ->
+                            drawCircle(
+                                color = outline,
+                                radius = dotRadius,
+                                center = center,
+                                style = Stroke(width = 1.dp.toPx()),
+                            )
+                        }
                     }
                     if (isSelected) {
                         drawCircle(
