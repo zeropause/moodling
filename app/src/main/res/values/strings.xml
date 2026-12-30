@@ -11,7 +11,6 @@
     <string name="month_block_description_filled">%1$s %2$d, %3$d hari terisi</string>
     <string name="month_block_description_empty">%1$s %2$d, belum ada catatan</string>
     <string name="month_block_description_future">%1$s %2$d, belum tiba</string>
-    <string name="month_year_title">%1$s %2$d</string>
 
     <string name="mood_1_label">Sangat buruk</string>
     <string name="mood_2_label">Buruk</string>
@@ -43,6 +42,39 @@
     <string name="editor_unsaved_keep_writing">Lanjut menulis</string>
     <string name="editor_save_error">Gagal menyimpan. Coba lagi.</string>
     <string name="editor_delete_error">Gagal menghapus. Coba lagi.</string>
+
+    <string name="tab_calendar">Kalender</string>
+    <string name="tab_goal">Goal</string>
+    <string name="goal_title">Goal</string>
+    <string name="goal_create">Buat goal</string>
+    <string name="goal_edit">Ubah</string>
+    <string name="goal_delete">Hapus</string>
+    <string name="goal_back_to_list">Kembali ke daftar goal</string>
+    <string name="goal_empty_message">Belum ada goal. Buat satu untuk melihat hari-harimu menuju target.</string>
+    <string name="goal_status_not_started">Belum mulai</string>
+    <string name="goal_status_completed">Selesai</string>
+    <string name="goal_status_in_progress">%1$d hari lagi · %2$d%%</string>
+    <string name="goal_form_title_create">Buat goal</string>
+    <string name="goal_form_title_edit">Ubah goal</string>
+    <string name="goal_form_name_label">Nama goal</string>
+    <string name="goal_form_name_placeholder">Contoh: Marathon Jakarta</string>
+    <string name="goal_form_start_label">Tanggal mulai</string>
+    <string name="goal_form_target_label">Tanggal target</string>
+    <string name="goal_form_save">Simpan</string>
+    <string name="goal_form_ok">Pilih</string>
+    <string name="goal_delete_title">Hapus goal ini?</string>
+    <string name="goal_delete_message">Mood yang sudah tersimpan tidak ikut terhapus.</string>
+    <string name="goal_unsaved_title">Perubahan belum disimpan</string>
+    <string name="goal_unsaved_message">Perubahan pada goal ini belum disimpan.</string>
+    <string name="goal_picker_title">Pilih tanggal</string>
+    <string name="goal_error_name_empty">Nama goal wajib diisi.</string>
+    <string name="goal_error_name_too_long">Nama goal maksimal 60 karakter.</string>
+    <string name="goal_error_start_invalid">Tanggal mulai tidak valid.</string>
+    <string name="goal_error_target_invalid">Tanggal target tidak valid.</string>
+    <string name="goal_error_target_not_after_start">Tanggal target harus setelah tanggal mulai.</string>
+    <string name="goal_error_range_too_long">Rentang goal maksimal 3660 hari.</string>
+    <string name="goal_error_save_failed">Gagal menyimpan goal. Coba lagi.</string>
+    <string name="goal_error_delete_failed">Gagal menghapus goal. Coba lagi.</string>
 
     <string-array name="day_of_week_names">
         <item>Senin</item>

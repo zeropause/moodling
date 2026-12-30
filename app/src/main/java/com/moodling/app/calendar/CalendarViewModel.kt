@@ -216,12 +216,15 @@ class CalendarViewModel(
         }
     }
 
-    fun openDay(date: LocalDate) {
+    fun openDay(date: LocalDate, syncCalendarSelection: Boolean = true) {
         val today = todayFlow.value
         if (date.isAfter(today)) return
 
-        savedStateHandle[KEY_SELECTED_YEAR] = date.year
-        savedStateHandle[KEY_SELECTED_MONTH] = date.monthValue
+        savedStateHandle[KEY_EDITOR_SYNC_CALENDAR] = syncCalendarSelection
+        if (syncCalendarSelection) {
+            savedStateHandle[KEY_SELECTED_YEAR] = date.year
+            savedStateHandle[KEY_SELECTED_MONTH] = date.monthValue
+        }
         openDayJob?.cancel()
         openDayJob = viewModelScope.launch {
             val entry = repository.getByDate(date.toString())
@@ -268,7 +271,7 @@ class CalendarViewModel(
         if (current.isDirty) {
             _editorState.value = current.copy(pendingAction = PendingEditorAction.OpenDate(target))
         } else {
-            openDay(target)
+            openDay(target, shouldSyncCalendar())
         }
     }
 
@@ -287,12 +290,15 @@ class CalendarViewModel(
         _editorState.value = current.copy(pendingAction = null)
     }
 
+    private fun shouldSyncCalendar(): Boolean =
+        savedStateHandle.get<Boolean>(KEY_EDITOR_SYNC_CALENDAR) ?: true
+
     fun discardAndProceed() {
         val current = _editorState.value ?: return
         val action = current.pendingAction ?: return
         when (action) {
             PendingEditorAction.Close -> closeEditorImmediately()
-            is PendingEditorAction.OpenDate -> openDay(action.date)
+            is PendingEditorAction.OpenDate -> openDay(action.date, shouldSyncCalendar())
         }
     }
 
@@ -312,7 +318,7 @@ class CalendarViewModel(
                     today = todayFlow.value,
                 )
                 when (pending) {
-                    is PendingEditorAction.OpenDate -> openDay(pending.date)
+                    is PendingEditorAction.OpenDate -> openDay(pending.date, shouldSyncCalendar())
                     PendingEditorAction.Close, null -> closeEditorImmediately()
                 }
             } catch (_: Exception) {
@@ -428,6 +434,7 @@ class CalendarViewModel(
             savedStateHandle.remove<Int>(KEY_EDITOR_DRAFT_MOOD)
             savedStateHandle.remove<String>(KEY_EDITOR_DRAFT_DESCRIPTION)
             savedStateHandle.remove<Boolean>(KEY_EDITOR_DRAFT_DESC_OMITTED)
+            savedStateHandle.remove<Boolean>(KEY_EDITOR_SYNC_CALENDAR)
             return
         }
         savedStateHandle[KEY_EDITOR_DATE] = state.date.toString()
@@ -468,6 +475,7 @@ class CalendarViewModel(
         private const val KEY_EDITOR_DRAFT_MOOD = "editor_draft_mood"
         private const val KEY_EDITOR_DRAFT_DESCRIPTION = "editor_draft_description"
         private const val KEY_EDITOR_DRAFT_DESC_OMITTED = "editor_draft_desc_omitted"
+        private const val KEY_EDITOR_SYNC_CALENDAR = "editor_sync_calendar"
         private const val NO_MOOD = -1
         private const val MAX_SAVED_STATE_TEXT_LENGTH = 50_000
 
