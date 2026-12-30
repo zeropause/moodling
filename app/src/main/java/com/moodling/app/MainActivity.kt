@@ -2,12 +2,14 @@ package com.moodling.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.moodling.app.calendar.CalendarScreen
+import com.moodling.app.calendar.CalendarViewMode
 import com.moodling.app.calendar.CalendarViewModel
 import com.moodling.app.calendar.DayEditorSheet
 import com.moodling.app.data.MoodRepository
@@ -29,10 +31,20 @@ class MainActivity : ComponentActivity() {
                 val state by calendarViewModel.uiState.collectAsState()
                 val editorState by calendarViewModel.editorState.collectAsState()
 
+                BackHandler(
+                    enabled = editorState == null && state.viewMode == CalendarViewMode.MONTH,
+                ) {
+                    calendarViewModel.handleBack()
+                }
+
                 CalendarScreen(
                     state = state,
                     onPreviousYear = calendarViewModel::previousYear,
                     onNextYear = calendarViewModel::nextYear,
+                    onMonthClick = calendarViewModel::openMonth,
+                    onBackToYear = calendarViewModel::backToYear,
+                    onPreviousMonth = calendarViewModel::previousMonth,
+                    onNextMonth = calendarViewModel::nextMonth,
                     onDayClick = calendarViewModel::openDay,
                 )
 

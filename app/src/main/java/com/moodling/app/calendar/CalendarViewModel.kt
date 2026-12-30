@@ -20,6 +20,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
+
+enum class CalendarViewMode {
+    YEAR,
+    MONTH,
+}
 
 enum class EditorError {
     SAVE_FAILED,
@@ -56,11 +62,17 @@ data class DayEditorUiState(
 }
 
 data class CalendarUiState(
+    val viewMode: CalendarViewMode,
     val selectedYear: Int,
+    val selectedMonth: Int,
     val today: LocalDate,
     val canGoNextYear: Boolean,
-    val grid: CalendarYearGrid,
-)
+    val canGoNextMonth: Boolean,
+    val monthBlocks: List<MonthBlockGrid>,
+) {
+    val selectedMonthBlock: MonthBlockGrid
+        get() = monthBlocks[(selectedMonth - 1).coerceIn(0, monthBlocks.lastIndex)]
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(
@@ -72,6 +84,10 @@ class CalendarViewModel(
     private val todayFlow = MutableStateFlow(initialToday)
     private val selectedYearFlow: StateFlow<Int> =
         savedStateHandle.getStateFlow(KEY_SELECTED_YEAR, initialToday.year)
+    private val selectedMonthFlow: StateFlow<Int> =
+        savedStateHandle.getStateFlow(KEY_SELECTED_MONTH, initialToday.monthValue)
+    private val viewModeNameFlow: StateFlow<String> =
+        savedStateHandle.getStateFlow(KEY_VIEW_MODE, CalendarViewMode.YEAR.name)
 
     private val _editorState = MutableStateFlow(restoreEditorState(initialToday))
     val editorState: StateFlow<DayEditorUiState?> = _editorState.asStateFlow()
@@ -87,33 +103,47 @@ class CalendarViewModel(
 
     val uiState: StateFlow<CalendarUiState> = combine(
         selectedYearFlow,
+        selectedMonthFlow,
+        viewModeNameFlow,
         todayFlow,
-    ) { year, today ->
-        year to today
-    }.flatMapLatest { (year, today) ->
+    ) { year, month, modeName, today ->
+        Triple(year, month to parseViewMode(modeName), today)
+    }.flatMapLatest { (year, monthAndMode, today) ->
+        val (month, mode) = monthAndMode
         val startDate = LocalDate.of(year, 1, 1).toString()
         val endDate = LocalDate.of(year, 12, 31).toString()
+        val todayYm = YearMonth.from(today)
+        val selectedYm = YearMonth.of(year, month)
         repository.observeRange(startDate, endDate).map { entries ->
             CalendarUiState(
+                viewMode = mode,
                 selectedYear = year,
+                selectedMonth = month,
                 today = today,
                 canGoNextYear = year < today.year,
-                grid = buildCalendarYearGrid(year = year, today = today, entries = entries),
+                canGoNextMonth = selectedYm.isBefore(todayYm),
+                monthBlocks = buildYearMonthBlocks(year = year, today = today, entries = entries),
             )
         }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = CalendarUiState(
-            selectedYear = selectedYearFlow.value,
-            today = todayFlow.value,
-            canGoNextYear = selectedYearFlow.value < todayFlow.value.year,
-            grid = buildCalendarYearGrid(
-                year = selectedYearFlow.value,
-                today = todayFlow.value,
-                entries = emptyList(),
-            ),
-        ),
+        initialValue = run {
+            val year = selectedYearFlow.value
+            val month = selectedMonthFlow.value
+            val today = todayFlow.value
+            val todayYm = YearMonth.from(today)
+            val selectedYm = YearMonth.of(year, month)
+            CalendarUiState(
+                viewMode = parseViewMode(viewModeNameFlow.value),
+                selectedYear = year,
+                selectedMonth = month,
+                today = today,
+                canGoNextYear = year < today.year,
+                canGoNextMonth = selectedYm.isBefore(todayYm),
+                monthBlocks = buildYearMonthBlocks(year = year, today = today, entries = emptyList()),
+            )
+        },
     )
 
     fun previousYear() {
@@ -122,14 +152,61 @@ class CalendarViewModel(
 
     fun nextYear() {
         if (selectedYearFlow.value < todayFlow.value.year) {
-            savedStateHandle[KEY_SELECTED_YEAR] = selectedYearFlow.value + 1
+            val nextYear = selectedYearFlow.value + 1
+            savedStateHandle[KEY_SELECTED_YEAR] = nextYear
+            if (nextYear == todayFlow.value.year && selectedMonthFlow.value > todayFlow.value.monthValue) {
+                savedStateHandle[KEY_SELECTED_MONTH] = todayFlow.value.monthValue
+            }
         }
+    }
+
+    fun openMonth(month: Int) {
+        if (month !in 1..MONTHS_IN_YEAR) return
+        val target = YearMonth.of(selectedYearFlow.value, month)
+        if (target.isAfter(YearMonth.from(todayFlow.value))) return
+        savedStateHandle[KEY_SELECTED_MONTH] = month
+        savedStateHandle[KEY_VIEW_MODE] = CalendarViewMode.MONTH.name
+    }
+
+    fun backToYear() {
+        savedStateHandle[KEY_VIEW_MODE] = CalendarViewMode.YEAR.name
+    }
+
+    fun previousMonth() {
+        val prev = YearMonth.of(selectedYearFlow.value, selectedMonthFlow.value).minusMonths(1)
+        savedStateHandle[KEY_SELECTED_YEAR] = prev.year
+        savedStateHandle[KEY_SELECTED_MONTH] = prev.monthValue
+    }
+
+    fun nextMonth() {
+        val current = YearMonth.of(selectedYearFlow.value, selectedMonthFlow.value)
+        val todayYm = YearMonth.from(todayFlow.value)
+        if (current.isBefore(todayYm)) {
+            val next = current.plusMonths(1)
+            savedStateHandle[KEY_SELECTED_YEAR] = next.year
+            savedStateHandle[KEY_SELECTED_MONTH] = next.monthValue
+        }
+    }
+
+    fun handleBack(): Boolean {
+        if (_editorState.value != null) {
+            requestCloseEditor()
+            return true
+        }
+        if (parseViewMode(viewModeNameFlow.value) == CalendarViewMode.MONTH) {
+            backToYear()
+            return true
+        }
+        return false
     }
 
     fun refreshToday(newToday: LocalDate = LocalDate.now()) {
         todayFlow.value = newToday
-        if (selectedYearFlow.value > newToday.year) {
-            savedStateHandle[KEY_SELECTED_YEAR] = newToday.year
+        val todayYm = YearMonth.from(newToday)
+        val currentYm = YearMonth.of(selectedYearFlow.value, selectedMonthFlow.value)
+        if (currentYm.isAfter(todayYm)) {
+            savedStateHandle[KEY_SELECTED_YEAR] = todayYm.year
+            savedStateHandle[KEY_SELECTED_MONTH] = todayYm.monthValue
         }
         val currentEditor = _editorState.value
         if (currentEditor != null) {
@@ -144,6 +221,7 @@ class CalendarViewModel(
         if (date.isAfter(today)) return
 
         savedStateHandle[KEY_SELECTED_YEAR] = date.year
+        savedStateHandle[KEY_SELECTED_MONTH] = date.monthValue
         openDayJob?.cancel()
         openDayJob = viewModelScope.launch {
             val entry = repository.getByDate(date.toString())
@@ -375,8 +453,13 @@ class CalendarViewModel(
         }
     }
 
+    private fun parseViewMode(name: String): CalendarViewMode =
+        runCatching { CalendarViewMode.valueOf(name) }.getOrDefault(CalendarViewMode.YEAR)
+
     companion object {
         private const val KEY_SELECTED_YEAR = "selected_year"
+        private const val KEY_SELECTED_MONTH = "selected_month"
+        private const val KEY_VIEW_MODE = "view_mode"
         private const val KEY_EDITOR_DATE = "editor_date"
         private const val KEY_EDITOR_HAS_EXISTING = "editor_has_existing"
         private const val KEY_EDITOR_ORIGINAL_MOOD = "editor_original_mood"

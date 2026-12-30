@@ -89,12 +89,13 @@ class CalendarViewModelTest {
         val viewModel = createViewModel()
         val loadedState = withTimeoutOrNull(2_000) {
             viewModel.uiState.first { state ->
-                state.grid.cellAt(month = 6, dayOfMonth = 10).status == DayCellStatus.FILLED
+                state.monthBlocks[5].cellForDay(10)?.status == DayCellStatus.FILLED
             }
         }
 
-        val cell = (loadedState ?: viewModel.uiState.value).grid.cellAt(month = 6, dayOfMonth = 10)
-        assertEquals(DayCellStatus.FILLED, cell.status)
+        val cell = (loadedState ?: viewModel.uiState.value).monthBlocks[5].cellForDay(10)
+        assertNotNull(cell)
+        assertEquals(DayCellStatus.FILLED, cell!!.status)
         assertEquals(5, cell.mood)
     }
 
@@ -364,5 +365,111 @@ class CalendarViewModelTest {
         val saved = repository.getByDate(targetDate.toString())
         assertEquals(5, saved?.mood)
         assertEquals(60_000, saved?.description?.length)
+    }
+
+    @Test
+    fun navigasi_bulan_desember_ke_januari_dan_sebaliknya() = runBlocking {
+        val viewModel = createViewModel()
+        viewModel.openDay(LocalDate.of(2024, 12, 15))
+        waitForEditor(viewModel) { it?.date == LocalDate.of(2024, 12, 15) }
+        viewModel.requestCloseEditor()
+        waitForEditor(viewModel) { it == null }
+
+        viewModel.openMonth(12)
+        val decState = withTimeoutOrNull(2_000) {
+            viewModel.uiState.first {
+                it.viewMode == CalendarViewMode.MONTH &&
+                    it.selectedYear == 2024 &&
+                    it.selectedMonth == 12
+            }
+        }
+        assertNotNull(decState)
+
+        viewModel.nextMonth()
+        val janState = withTimeoutOrNull(2_000) {
+            viewModel.uiState.first { it.selectedYear == 2025 && it.selectedMonth == 1 }
+        }
+        assertNotNull(janState)
+
+        viewModel.previousMonth()
+        val backToDec = withTimeoutOrNull(2_000) {
+            viewModel.uiState.first { it.selectedYear == 2024 && it.selectedMonth == 12 }
+        }
+        assertNotNull(backToDec)
+    }
+
+    @Test
+    fun bulan_depan_terkunci() = runBlocking {
+        val viewModel = createViewModel()
+
+        viewModel.openMonth(7)
+        assertEquals(CalendarViewMode.YEAR, viewModel.uiState.value.viewMode)
+
+        viewModel.openMonth(6)
+        val juneState = withTimeoutOrNull(2_000) {
+            viewModel.uiState.first {
+                it.viewMode == CalendarViewMode.MONTH && it.selectedMonth == 6
+            }
+        }
+        assertNotNull(juneState)
+        assertFalse(juneState!!.canGoNextMonth)
+
+        viewModel.nextMonth()
+        assertEquals(6, viewModel.uiState.value.selectedMonth)
+        assertEquals(2025, viewModel.uiState.value.selectedYear)
+    }
+
+    @Test
+    fun tampilan_dan_bulan_terpilih_pulih_dari_saved_state_handle() = runBlocking {
+        val savedStateHandle = SavedStateHandle()
+        val firstViewModel = createViewModel(savedStateHandle = savedStateHandle)
+
+        firstViewModel.openMonth(3)
+        waitForEditor(firstViewModel) { it == null }
+
+        val restoredViewModel = createViewModel(savedStateHandle = savedStateHandle)
+        val restoredState = restoredViewModel.uiState.value
+        assertEquals(CalendarViewMode.MONTH, restoredState.viewMode)
+        assertEquals(2025, restoredState.selectedYear)
+        assertEquals(3, restoredState.selectedMonth)
+    }
+
+    @Test
+    fun urutan_tombol_kembali_panel_lalu_bulan_lalu_tahun() = runBlocking {
+        val viewModel = createViewModel()
+        viewModel.openMonth(5)
+        withTimeoutOrNull(2_000) {
+            viewModel.uiState.first { it.viewMode == CalendarViewMode.MONTH }
+        }
+        viewModel.openDay(LocalDate.of(2025, 5, 10))
+        waitForEditor(viewModel) { it?.date == LocalDate.of(2025, 5, 10) }
+
+        assertTrue(viewModel.handleBack())
+        waitForEditor(viewModel) { it == null }
+        assertEquals(CalendarViewMode.MONTH, viewModel.uiState.value.viewMode)
+
+        assertTrue(viewModel.handleBack())
+        val yearState = withTimeoutOrNull(2_000) {
+            viewModel.uiState.first { it.viewMode == CalendarViewMode.YEAR }
+        }
+        assertNotNull(yearState)
+
+        assertFalse(viewModel.handleBack())
+    }
+
+    @Test
+    fun bulan_mengikuti_panah_panel_hari() = runBlocking {
+        val viewModel = createViewModel()
+        viewModel.openMonth(6)
+        viewModel.openDay(LocalDate.of(2025, 6, 1))
+        waitForEditor(viewModel) { it?.date == LocalDate.of(2025, 6, 1) }
+
+        viewModel.requestPreviousDay()
+        waitForEditor(viewModel) { it?.date == LocalDate.of(2025, 5, 31) }
+
+        val mayState = withTimeoutOrNull(2_000) {
+            viewModel.uiState.first { it.selectedYear == 2025 && it.selectedMonth == 5 }
+        }
+        assertNotNull(mayState)
     }
 }

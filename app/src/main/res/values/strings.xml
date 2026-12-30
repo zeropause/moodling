@@ -4,6 +4,14 @@
 
     <string name="previous_year">Tahun sebelumnya</string>
     <string name="next_year">Tahun berikutnya</string>
+    <string name="previous_month">Bulan sebelumnya</string>
+    <string name="next_month">Bulan berikutnya</string>
+    <string name="back_to_year">Kembali ke tampilan tahun</string>
+    <string name="month_block_open">Buka bulan</string>
+    <string name="month_block_description_filled">%1$s %2$d, %3$d hari terisi</string>
+    <string name="month_block_description_empty">%1$s %2$d, belum ada catatan</string>
+    <string name="month_block_description_future">%1$s %2$d, belum tiba</string>
+    <string name="month_year_title">%1$s %2$d</string>
 
     <string name="mood_1_label">Sangat buruk</string>
     <string name="mood_2_label">Buruk</string>
@@ -46,19 +54,29 @@
         <item>Minggu</item>
     </string-array>
 
-    <string-array name="month_initials">
-        <item>J</item>
-        <item>F</item>
-        <item>M</item>
-        <item>A</item>
-        <item>M</item>
-        <item>J</item>
-        <item>J</item>
-        <item>A</item>
-        <item>S</item>
-        <item>O</item>
-        <item>N</item>
-        <item>D</item>
+    <string-array name="month_short_names">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>Mei</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Agu</item>
+        <item>Sep</item>
+        <item>Okt</item>
+        <item>Nov</item>
+        <item>Des</item>
+    </string-array>
+
+    <string-array name="weekday_short_names">
+        <item>Min</item>
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
     </string-array>
 
     <string-array name="month_names">
