@@ -35,11 +35,11 @@ private val LightThemeMoodOutline = Color(0x991E1E1C)
 fun moodColor(mood: Int): Color = MoodColors[(mood - 1).coerceIn(0, MoodColors.lastIndex)]
 
 /**
- * Garis tepi tipis untuk menjaga kontras tanda mood >= 3:1 terhadap latar
- * tanpa mengubah keenam warna mood:
- * - Tema gelap: mood 1 (#8B1E1E) pada #141415 memiliki rasio ~2.07:1.
- * - Tema terang: mood 3 (#E9A23B, ~2.04:1) dan mood 4 (#A9C46C, ~1.82:1) pada #F7F7F5;
- *   #991E1E1C setelah dicampur dengan #F7F7F5 memiliki rasio ~4.32:1.
+ * Thin outline that keeps mood mark contrast >= 3:1 against the background
+ * without changing the six mood colors:
+ * - Dark theme: mood 1 (#8B1E1E) on #141415 has a ratio of ~2.07:1.
+ * - Light theme: mood 3 (#E9A23B, ~2.04:1) and mood 4 (#A9C46C, ~1.82:1) on #F7F7F5;
+ *   #991E1E1C blended with #F7F7F5 has a ratio of ~4.32:1.
  */
 fun moodOutlineColor(mood: Int, isDark: Boolean): Color? = when {
     isDark && mood == 1 -> DarkThemeMood1Outline

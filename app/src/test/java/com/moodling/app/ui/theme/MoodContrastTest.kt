@@ -25,10 +25,10 @@ class MoodContrastTest {
     }
 
     @Test
-    fun setiap_mood_di_tema_terang_dan_gelap_punya_kontras_minimal_3_banding_1() {
+    fun every_mood_in_light_and_dark_theme_has_contrast_of_at_least_3_to_1() {
         val themes = listOf(
-            "terang" to (Color(0xFFF7F7F5) to false),
-            "gelap" to (Color(0xFF141415) to true),
+            "light" to (Color(0xFFF7F7F5) to false),
+            "dark" to (Color(0xFF141415) to true),
         )
 
         for ((themeName, config) in themes) {
@@ -42,7 +42,7 @@ class MoodContrastTest {
                 } ?: 0f
                 val bestContrast = maxOf(fillContrast, outlineContrast)
                 assertTrue(
-                    "Tema $themeName mood $mood kontras hanya $bestContrast (isi=$fillContrast, tepi=$outlineContrast)",
+                    "Theme $themeName mood $mood contrast is only $bestContrast (fill=$fillContrast, outline=$outlineContrast)",
                     bestContrast >= 3.0f,
                 )
             }

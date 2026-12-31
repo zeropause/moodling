@@ -1,59 +1,59 @@
 # Moodling
 
-Aplikasi Android lokal untuk mencatat mood harian dalam bentuk kalender titik setahun. Satu titik mewakili satu hari, warnanya menunjukkan skala mood 1 sampai 6, dan setiap hari dapat diberi deskripsi singkat maupun panjang.
+A local Android app for recording your daily mood as a year-long dot calendar. One dot represents one day, its color shows the mood on a scale of 1 to 6, and each day can have a short or long description.
 
-## Tangkapan layar
+## Screenshots
 
-<img src="docs/kalender.png" alt="Kalender tahunan" width="200">
-<img src="docs/bulan.png" alt="Tampilan bulan" width="200">
-<img src="docs/goal.png" alt="Kalender goal" width="200">
-<img src="docs/cerita.png" alt="Cerita mood" width="200">
+<img src="docs/kalender.png" alt="Year calendar" width="200">
+<img src="docs/bulan.png" alt="Month view" width="200">
+<img src="docs/goal.png" alt="Goal calendar" width="200">
+<img src="docs/cerita.png" alt="Mood stories" width="200">
 
-## Fitur utama
+## Main features
 
-- **Kalender tahunan dan bulanan:** tampilan tahun berisi 12 blok bulan (3 kolom x 4 baris) dengan kolom mulai Minggu. Ketuk satu blok bulan untuk membuka tampilan bulan dengan titik bernomor tanggal, penanda hari ini, dan navigasi lintas tahun.
-- **Panel isi hari:** ketuk hari ini atau hari lampau untuk memilih mood (1 Sangat buruk sampai 6 Sangat baik), menulis deskripsi tanpa batas panjang, berpindah hari, atau menghapus dengan konfirmasi. Draf yang belum disimpan dilindungi dialog konfirmasi dan bertahan saat layar diputar atau proses dimatikan sistem.
-- **Kalender goal:** buat goal dengan nama, tanggal mulai, dan tanggal target. Titik goal membaca data mood yang sama dengan kalender utama, sehingga perubahan di satu tempat langsung tampil di tempat lain. Menghapus goal tidak menghapus data mood.
-- **Cerita mood:** daftar entri yang memiliki deskripsi, terbaru di atas, dikelompokkan per bulan. Ketuk entri untuk membuka panel hari yang sama.
-- **Cadangan lokal JSON:** ekspor dan impor seluruh mood serta goal lewat pemilih berkas sistem. Impor memvalidasi seluruh isi berkas sebelum menulis ke database, menampilkan jumlah entri baru, entri yang akan ditimpa, dan goal baru, serta mempertahankan entri yang tidak ada di berkas.
-- **Tema terang dan gelap:** mengikuti pengaturan sistem sejak awal dibuka, termasuk latar jendela, dengan enam warna mood yang konsisten dan garis tepi tipis pada warna yang kontrasnya di bawah 3:1 terhadap latar.
+- **Year and month calendar:** the year view has 12 month blocks (3 columns x 4 rows) with weeks starting on Sunday. Tap a month block to open the month view, with date-numbered dots, a today marker, and navigation across years.
+- **Day sheet:** tap today or a past day to pick a mood (1 Very bad to 6 Very good), write a description of any length, move between days, or delete with confirmation. Unsaved drafts are protected by a confirmation dialog and survive screen rotation or the system killing the process.
+- **Goal calendar:** create a goal with a name, start date, and target date. Goal dots read the same mood data as the main calendar, so a change in one place shows up in the other right away. Deleting a goal does not delete mood data.
+- **Mood stories:** a list of entries that have a description, newest first, grouped by month. Tap an entry to open the same day sheet.
+- **Local JSON backup:** export and import all moods and goals through the system file picker. Import validates the whole file before writing to the database, shows the number of new entries, entries to be overwritten, and new goals, and keeps entries that are not in the file.
+- **Light and dark themes:** follow the system setting from launch, including the window background, with six consistent mood colors and a thin outline on colors whose contrast against the background is below 3:1.
 
-## Arsitektur singkat
+## Architecture overview
 
-- Satu modul Android (`app`) dengan Kotlin, Jetpack Compose (Material 3), dan Room (SQLite).
-- Alur data: `UI -> ViewModel -> Repository -> DAO -> SQLite`, tanpa framework DI.
-- Paket utama:
-  - `com.moodling.app.data`: entity `MoodEntry`, `MoodEntryDao`, `MoodEntryValidator`, `MoodRepository`, dan `MoodlingDatabase` (versi 2 dengan migrasi `1 -> 2` dan skema diekspor ke `app/schemas/`).
-  - `com.moodling.app.calendar`: logika murni kalender (`MonthCalendarGrid`), `CalendarViewModel`, `CalendarScreen`, dan `DayEditorSheet`.
-  - `com.moodling.app.goal`: `GoalEntity`, `GoalDao`, `GoalValidator`, `GoalProgress`, `GoalDateConverter`, `GoalViewModel`, layar daftar/detail, dan form goal.
-  - `com.moodling.app.story`: pengelompokan cerita per bulan dan `StoryScreen`.
-  - `com.moodling.app.backup`: `BackupCodec` (`org.json` bawaan Android), `BackupRepository` (transaksi Room), `BackupViewModel`, dan `BackupSheet`.
-  - `com.moodling.app.ui.theme`: palet netral, enam warna mood, perhitungan kontras teks, dan garis tepi kontras tanda mood.
+- A single Android module (`app`) with Kotlin, Jetpack Compose (Material 3), and Room (SQLite).
+- Data flow: `UI -> ViewModel -> Repository -> DAO -> SQLite`, without a DI framework.
+- Main packages:
+  - `com.moodling.app.data`: the `MoodEntry` entity, `MoodEntryDao`, `MoodEntryValidator`, `MoodRepository`, and `MoodlingDatabase` (version 2 with a `1 -> 2` migration and schemas exported to `app/schemas/`).
+  - `com.moodling.app.calendar`: pure calendar logic (`MonthCalendarGrid`), `CalendarViewModel`, `CalendarScreen`, and `DayEditorSheet`.
+  - `com.moodling.app.goal`: `GoalEntity`, `GoalDao`, `GoalValidator`, `GoalProgress`, `GoalDateConverter`, `GoalViewModel`, the list/detail screens, and the goal form.
+  - `com.moodling.app.story`: story grouping by month and `StoryScreen`.
+  - `com.moodling.app.backup`: `BackupCodec` (Android's built-in `org.json`), `BackupRepository` (Room transactions), `BackupViewModel`, and `BackupSheet`.
+  - `com.moodling.app.ui.theme`: the neutral palette, six mood colors, text contrast calculation, and contrast outlines for mood marks.
 
-## Privasi
+## Privacy
 
-- Tanpa izin `INTERNET`, tanpa akun atau login, tanpa analytics, dan tanpa iklan.
-- Seluruh data disimpan hanya di penyimpanan lokal aplikasi.
-- `android:allowBackup="false"` dan `dataExtractionRules` mengecualikan data dari cloud backup maupun device transfer.
-- Berkas JSON hasil ekspor bersifat tidak terenkripsi dan dapat dibaca oleh siapa pun yang memegang berkas tersebut.
+- No `INTERNET` permission, no accounts or login, no analytics, and no ads.
+- All data is stored only in the app's local storage.
+- `android:allowBackup="false"` and `dataExtractionRules` exclude data from both cloud backup and device transfer.
+- Exported JSON files are not encrypted and can be read by anyone who has them.
 
-## Cara build dan menjalankan tes
+## Building and running tests
 
-Prasyarat: JDK 21 dan Android SDK dengan platform `android-34` serta `build-tools 34.0.0`. Lokasi SDK diatur melalui `local.properties` (tidak ikut git).
+Prerequisites: JDK 21 and the Android SDK with platform `android-34` and `build-tools 34.0.0`. The SDK location is set in `local.properties` (not tracked by git).
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assembleDebug lintDebug
 ```
 
-- APK debug dibuat di `app/build/outputs/apk/debug/app-debug.apk`.
-- Laporan lint dibuat di `app/build/reports/lint-results-debug.html`.
-- Tes unit JVM memakai Robolectric (SDK 34), database Room in-memory, serta tes migrasi SQLite versi 1 ke 2.
+- The debug APK is created at `app/build/outputs/apk/debug/app-debug.apk`.
+- The lint report is created at `app/build/reports/lint-results-debug.html`.
+- JVM unit tests use Robolectric (SDK 34), an in-memory Room database, and a SQLite migration test from version 1 to 2.
 
-## Batasan saat ini
+## Current limitations
 
-- Tidak ada pengingat atau notifikasi harian.
-- Tidak ada grafik statistik, foto, widget layar utama, kunci PIN, atau pilihan palet warna lain.
-- Satu hari hanya menyimpan satu mood dan satu deskripsi.
-- Teks draf yang lebih dari 50.000 karakter tidak disimpan langsung ke `SavedStateHandle` untuk menghindari batas transaksi Android; saat proses dipulihkan, teks dimuat ulang dari database.
-- Rentang goal dibatasi maksimal 3.660 hari, dan ukuran berkas impor dibatasi maksimal 20 MB. Deskripsi di atas 500.000 karakter ditolak saat impor.
-- Berkas ekspor JSON belum mendukung enkripsi kata sandi.
+- No daily reminders or notifications.
+- No statistics charts, photos, home screen widget, PIN lock, or alternative color palettes.
+- Each day stores only one mood and one description.
+- Draft text longer than 50,000 characters is not saved directly to `SavedStateHandle`, to avoid the Android transaction limit; when the process is restored, the text is reloaded from the database.
+- Goals can span at most 3,660 days, and import files can be at most 20 MB. Descriptions longer than 500,000 characters are rejected on import.
+- Exported JSON files do not support password encryption yet.

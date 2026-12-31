@@ -277,7 +277,7 @@ private fun GoalDayDot(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val minDimension = size.minDimension
             val dotRadius = kotlin.math.floor(minDimension * 0.32f).coerceAtLeast(1f)
-            // Kolom pertama sejajar tepi kiri (0f), kolom terakhir sejajar tepi kanan (size.width).
+            // The first column aligns with the left edge (0f), the last column with the right edge (size.width).
             val maxOffset = (size.width / 2f) - dotRadius
             val factor = (columnIndex / (GOAL_GRID_COLUMNS - 1f)) * 2f - 1f
             val center = Offset(size.width / 2f + factor * maxOffset, size.height / 2f)

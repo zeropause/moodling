@@ -37,7 +37,7 @@ data class MonthBlockGrid(
 }
 
 /**
- * Mengembalikan indeks kolom mulai Minggu (0 = Minggu, ..., 6 = Sabtu).
+ * Returns the column index with weeks starting on Sunday (0 = Sunday, ..., 6 = Saturday).
  */
 fun sundayBasedColumn(date: LocalDate): Int = date.dayOfWeek.value % DAYS_IN_WEEK
 

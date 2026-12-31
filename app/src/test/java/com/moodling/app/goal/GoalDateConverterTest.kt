@@ -22,7 +22,7 @@ class GoalDateConverterTest {
     }
 
     @Test
-    fun konversi_tanggal_utc_benar_di_asia_jakarta() {
+    fun utc_date_conversion_is_correct_in_asia_jakarta() {
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Jakarta"))
         val date = LocalDate.of(2026, 12, 31)
         val millis = GoalDateConverter.localDateToUtcMillis(date)
@@ -30,7 +30,7 @@ class GoalDateConverterTest {
     }
 
     @Test
-    fun konversi_tanggal_utc_benar_di_america_los_angeles() {
+    fun utc_date_conversion_is_correct_in_america_los_angeles() {
         TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
         val date = LocalDate.of(2026, 1, 1)
         val millis = GoalDateConverter.localDateToUtcMillis(date)

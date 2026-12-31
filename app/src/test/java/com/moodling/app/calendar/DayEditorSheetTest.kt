@@ -26,7 +26,7 @@ class DayEditorSheetTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun tekan_kembali_dengan_draf_kotor_lalu_lanjut_menulis_sheet_tetap_terlihat() {
+    fun pressing_back_with_dirty_draft_then_keep_writing_keeps_sheet_visible() {
         var editorState by mutableStateOf<DayEditorUiState?>(
             DayEditorUiState(
                 date = LocalDate.of(2025, 6, 10),
@@ -34,7 +34,7 @@ class DayEditorSheetTest {
                 originalMood = null,
                 originalDescription = "",
                 draftMood = 4,
-                draftDescription = "Draf belum disimpan",
+                draftDescription = "Unsaved draft",
                 canGoNextDay = true,
             )
         )
@@ -76,7 +76,7 @@ class DayEditorSheetTest {
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Draf belum disimpan").assertIsDisplayed()
+        composeRule.onNodeWithText("Unsaved draft").assertIsDisplayed()
 
         composeRule.runOnUiThread {
             val latestDialog = ShadowDialog.getLatestDialog()
@@ -88,12 +88,12 @@ class DayEditorSheetTest {
         }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("Perubahan belum disimpan").assertIsDisplayed()
-        composeRule.onNodeWithText("Lanjut menulis").performClick()
+        composeRule.onNodeWithText("Unsaved changes").assertIsDisplayed()
+        composeRule.onNodeWithText("Keep writing").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("Perubahan belum disimpan").assertDoesNotExist()
-        composeRule.onNodeWithText("Draf belum disimpan").assertIsDisplayed()
-        composeRule.onNodeWithText("Simpan").assertIsDisplayed()
+        composeRule.onNodeWithText("Unsaved changes").assertDoesNotExist()
+        composeRule.onNodeWithText("Unsaved draft").assertIsDisplayed()
+        composeRule.onNodeWithText("Save").assertIsDisplayed()
     }
 }

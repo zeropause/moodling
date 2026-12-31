@@ -7,7 +7,7 @@ import java.time.LocalDate
 class GoalProgressTest {
 
     @Test
-    fun sebelum_mulai_berstatus_belum_mulai_0_persen() {
+    fun before_start_is_not_started_at_0_percent() {
         val progress = calculateGoalProgress(
             startDate = LocalDate.of(2026, 5, 10),
             targetDate = LocalDate.of(2026, 5, 20),
@@ -19,7 +19,7 @@ class GoalProgressTest {
     }
 
     @Test
-    fun hari_mulai_0_persen_dan_sisa_penuh() {
+    fun start_day_is_0_percent_with_all_days_remaining() {
         val progress = calculateGoalProgress(
             startDate = LocalDate.of(2026, 5, 10),
             targetDate = LocalDate.of(2026, 5, 20),
@@ -31,7 +31,7 @@ class GoalProgressTest {
     }
 
     @Test
-    fun pertengahan_goal_dibulatkan_ke_bawah() {
+    fun mid_goal_is_rounded_down() {
         val progress = calculateGoalProgress(
             startDate = LocalDate.of(2026, 5, 1),
             targetDate = LocalDate.of(2026, 5, 4),
@@ -43,7 +43,7 @@ class GoalProgressTest {
     }
 
     @Test
-    fun hari_target_0_hari_lagi_dan_100_persen() {
+    fun target_day_has_0_days_left_and_100_percent() {
         val progress = calculateGoalProgress(
             startDate = LocalDate.of(2026, 5, 10),
             targetDate = LocalDate.of(2026, 5, 20),
@@ -55,7 +55,7 @@ class GoalProgressTest {
     }
 
     @Test
-    fun setelah_target_berstatus_selesai_0_hari_lagi_100_persen() {
+    fun after_target_is_completed_with_0_days_left_at_100_percent() {
         val progress = calculateGoalProgress(
             startDate = LocalDate.of(2026, 5, 10),
             targetDate = LocalDate.of(2026, 5, 20),
@@ -67,13 +67,13 @@ class GoalProgressTest {
     }
 
     @Test
-    fun lintas_tahun_dan_kabisat_dihitung_benar() {
+    fun cross_year_and_leap_year_are_counted_correctly() {
         val progress = calculateGoalProgress(
             startDate = LocalDate.of(2023, 12, 31),
             targetDate = LocalDate.of(2024, 3, 1),
             today = LocalDate.of(2024, 2, 29),
         )
-        // 31 Des -> 1 Mar 2024 (kabisat) = 61 hari span; 31 Des -> 29 Feb = 60 hari lewat
+        // Dec 31 -> Mar 1, 2024 (leap year) = 61-day span; Dec 31 -> Feb 29 = 60 days elapsed
         assertEquals(GoalStatus.IN_PROGRESS, progress.status)
         assertEquals(1L, progress.daysRemaining)
         assertEquals(98, progress.percent)
@@ -88,15 +88,15 @@ class GoalProgressTest {
     }
 
     @Test
-    fun urutan_daftar_berjalan_terdekat_belum_mulai_lalu_selesai() {
+    fun list_order_is_nearest_in_progress_then_not_started_then_completed() {
         val today = LocalDate.of(2026, 5, 10)
         val goals = listOf(
-            GoalEntity(id = 1, name = "Selesai", startDate = "2026-04-01", targetDate = "2026-05-01"),
-            GoalEntity(id = 2, name = "Belum mulai", startDate = "2026-05-20", targetDate = "2026-06-20"),
-            GoalEntity(id = 3, name = "Jauh", startDate = "2026-05-01", targetDate = "2026-06-30"),
-            GoalEntity(id = 4, name = "Dekat", startDate = "2026-05-01", targetDate = "2026-05-15"),
+            GoalEntity(id = 1, name = "Completed", startDate = "2026-04-01", targetDate = "2026-05-01"),
+            GoalEntity(id = 2, name = "Not started", startDate = "2026-05-20", targetDate = "2026-06-20"),
+            GoalEntity(id = 3, name = "Far", startDate = "2026-05-01", targetDate = "2026-06-30"),
+            GoalEntity(id = 4, name = "Near", startDate = "2026-05-01", targetDate = "2026-05-15"),
         )
         val sorted = sortGoalItems(goals, today)
-        assertEquals(listOf("Dekat", "Jauh", "Belum mulai", "Selesai"), sorted.map { it.goal.name })
+        assertEquals(listOf("Near", "Far", "Not started", "Completed"), sorted.map { it.goal.name })
     }
 }

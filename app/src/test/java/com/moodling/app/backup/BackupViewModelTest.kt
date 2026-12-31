@@ -55,10 +55,10 @@ class BackupViewModelTest {
     }
 
     @Test
-    fun ekspor_gagal_dilaporkan_gagal_dan_panel_terlihat_di_viewmodel_baru() = runBlocking {
+    fun failed_export_is_reported_and_sheet_is_visible_in_new_viewmodel() = runBlocking {
         val viewModel = BackupViewModel(repository)
-        // Uri ke berkas yang tidak ada / tidak bisa dibuka -> openOutputStream gagal.
-        val badUri = Uri.fromFile(File(context.cacheDir, "folder-tidak-ada/backup.json"))
+        // Uri to a file that does not exist / cannot be opened -> openOutputStream fails.
+        val badUri = Uri.fromFile(File(context.cacheDir, "missing-folder/backup.json"))
 
         viewModel.exportToUri(context.contentResolver, badUri)
 
@@ -71,17 +71,17 @@ class BackupViewModelTest {
     }
 
     @Test
-    fun impor_tidak_menulis_sebelum_dikonfirmasi_atau_saat_dibatalkan_dan_panel_terlihat() = runBlocking {
+    fun import_does_not_write_before_confirmation_or_when_cancelled_and_sheet_is_visible() = runBlocking {
         val tempFile = File.createTempFile("moodling-import-", ".json", context.cacheDir)
         try {
             val json = BackupCodec.encode(
-                entries = listOf(MoodEntry("2026-06-10", 5, "Catatan impor", 10L)),
+                entries = listOf(MoodEntry("2026-06-10", 5, "Imported note", 10L)),
                 goals = emptyList(),
                 exportedAt = 100L,
             )
             tempFile.writeText(json, Charsets.UTF_8)
 
-            // Simulasi ViewModel baru setelah proses mati (isSheetVisible awalnya false).
+            // Simulate a new ViewModel after process death (isSheetVisible is initially false).
             val viewModel = BackupViewModel(repository)
             viewModel.inspectImportUri(context.contentResolver, Uri.fromFile(tempFile), today = today)
 
@@ -91,10 +91,10 @@ class BackupViewModelTest {
             assertNotNull(previewState)
             assertTrue(previewState!!.isSheetVisible)
             assertEquals(1, previewState.pendingImport?.preview?.newEntriesCount)
-            // Belum boleh menulis ke database sebelum konfirmasi.
+            // Must not write to the database before confirmation.
             assertNull(database.moodEntryDao().getByDate("2026-06-10"))
 
-            // Batalkan konfirmasi -> tetap tidak ada penulisan.
+            // Cancel the confirmation -> still nothing is written.
             viewModel.dismissImportConfirm()
             assertNull(viewModel.uiState.value.pendingImport)
             assertNull(database.moodEntryDao().getByDate("2026-06-10"))

@@ -16,23 +16,23 @@ object MoodEntryValidator {
 
     fun validate(date: String, mood: Int, today: LocalDate): LocalDate {
         require(mood in MIN_MOOD..MAX_MOOD) {
-            "Mood harus berada di rentang $MIN_MOOD..$MAX_MOOD, bukan $mood."
+            "Mood must be in the range $MIN_MOOD..$MAX_MOOD, not $mood."
         }
         val parsedDate = parseStrictDate(date)
         require(!parsedDate.isAfter(today)) {
-            "Tanggal tidak boleh setelah hari ini ($today): $date."
+            "Date must not be after today ($today): $date."
         }
         return parsedDate
     }
 
     fun parseStrictDate(date: String): LocalDate {
         require(ISO_DATE_REGEX.matches(date)) {
-            "Format tanggal harus yyyy-MM-dd: $date."
+            "Date format must be yyyy-MM-dd: $date."
         }
         return try {
             LocalDate.parse(date, STRICT_ISO_DATE)
         } catch (e: DateTimeParseException) {
-            throw IllegalArgumentException("Tanggal tidak valid: $date.", e)
+            throw IllegalArgumentException("Invalid date: $date.", e)
         }
     }
 }

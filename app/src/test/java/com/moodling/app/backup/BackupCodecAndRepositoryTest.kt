@@ -45,17 +45,17 @@ class BackupCodecAndRepositoryTest {
     }
 
     @Test
-    fun ekspor_lalu_impor_menghasilkan_data_identik() = runBlocking {
-        val longDesc = "Baris 1\n\"kutip\" 😊🎉\n" + "panjang ".repeat(500)
+    fun export_then_import_produces_identical_data() = runBlocking {
+        val longDesc = "Line 1\n\"quote\" 😊🎉\n" + "long ".repeat(500)
         val entry = MoodEntry("2026-06-10", 5, longDesc.trim(), 123456L)
-        val goal = GoalEntity(name = "Marathon \"Jakarta\"", startDate = "2026-01-01", targetDate = "2026-10-01")
+        val goal = GoalEntity(name = "\"Jakarta\" Marathon", startDate = "2026-01-01", targetDate = "2026-10-01")
         database.moodEntryDao().upsert(entry)
         database.goalDao().insert(goal)
 
         val snapshot = repository.readSnapshot()
         val json = BackupCodec.encode(snapshot.entries, snapshot.goals, exportedAt = 999999L)
 
-        // Hapus isi lalu impor kembali.
+        // Delete the contents, then import them again.
         database.moodEntryDao().deleteByDate("2026-06-10")
         database.goalDao().deleteById(snapshot.goals.first().id)
 
@@ -77,26 +77,26 @@ class BackupCodecAndRepositoryTest {
     }
 
     @Test
-    fun semua_kasus_penolakan_gagal_jelas() {
+    fun all_rejection_cases_fail_clearly() {
         val invalidCases = listOf(
-            "json rusak" to "{broken",
-            "app salah" to """{"app":"other","version":1,"entries":[],"goals":[]}""",
-            "version salah" to """{"app":"moodling","version":2,"entries":[],"goals":[]}""",
-            "mood pecahan 3.5" to """{"app":"moodling","version":1,"entries":[{"date":"2026-06-01","mood":3.5,"description":"","updatedAt":1}],"goals":[]}""",
+            "broken json" to "{broken",
+            "wrong app" to """{"app":"other","version":1,"entries":[],"goals":[]}""",
+            "wrong version" to """{"app":"moodling","version":2,"entries":[],"goals":[]}""",
+            "fractional mood 3.5" to """{"app":"moodling","version":1,"entries":[{"date":"2026-06-01","mood":3.5,"description":"","updatedAt":1}],"goals":[]}""",
             "mood string '3'" to """{"app":"moodling","version":1,"entries":[{"date":"2026-06-01","mood":"3","description":"","updatedAt":1}],"goals":[]}""",
-            "tanggal ganda" to """{"app":"moodling","version":1,"entries":[{"date":"2026-06-01","mood":3,"description":"","updatedAt":1},{"date":"2026-06-01","mood":4,"description":"","updatedAt":2}],"goals":[]}""",
-            "tanggal depan" to """{"app":"moodling","version":1,"entries":[{"date":"2026-06-16","mood":3,"description":"","updatedAt":1}],"goals":[]}""",
-            "goal tidak valid" to """{"app":"moodling","version":1,"entries":[],"goals":[{"name":"","startDate":"2026-01-01","targetDate":"2026-02-01"}]}""",
+            "duplicate date" to """{"app":"moodling","version":1,"entries":[{"date":"2026-06-01","mood":3,"description":"","updatedAt":1},{"date":"2026-06-01","mood":4,"description":"","updatedAt":2}],"goals":[]}""",
+            "future date" to """{"app":"moodling","version":1,"entries":[{"date":"2026-06-16","mood":3,"description":"","updatedAt":1}],"goals":[]}""",
+            "invalid goal" to """{"app":"moodling","version":1,"entries":[],"goals":[{"name":"","startDate":"2026-01-01","targetDate":"2026-02-01"}]}""",
         )
 
         invalidCases.forEach { (label, json) ->
             val err = runCatching { BackupCodec.decodeAndValidate(json, today) }.exceptionOrNull()
-            assertTrue("Harus menolak kasus: $label", err is BackupFormatException)
+            assertTrue("Must reject case: $label", err is BackupFormatException)
         }
     }
 
     @Test
-    fun batas_20_mb_ditolak() {
+    fun files_over_20_mb_are_rejected() {
         val oversized = ByteArray(1024)
         val err = runCatching {
             repository.readUtf8WithLimit(ByteArrayInputStream(oversized), maxBytes = 512)
@@ -105,12 +105,12 @@ class BackupCodecAndRepositoryTest {
     }
 
     @Test
-    fun hitungan_konfirmasi_entri_di_luar_berkas_tetap_ada_dan_goal_kembar_dilewati() = runBlocking {
-        // Data awal di HP
-        database.moodEntryDao().upsert(MoodEntry("2026-06-01", 3, "Di luar berkas", 1L))
-        database.moodEntryDao().upsert(MoodEntry("2026-06-02", 4, "Sama persis", 2L))
-        database.moodEntryDao().upsert(MoodEntry("2026-06-03", 2, "Akan ditimpa", 3L))
-        database.goalDao().insert(GoalEntity(name = "Lari", startDate = "2026-01-01", targetDate = "2026-02-01"))
+    fun confirmation_counts_entries_outside_file_are_kept_and_duplicate_goals_skipped() = runBlocking {
+        // Initial data on the phone
+        database.moodEntryDao().upsert(MoodEntry("2026-06-01", 3, "Outside the file", 1L))
+        database.moodEntryDao().upsert(MoodEntry("2026-06-02", 4, "Exactly the same", 2L))
+        database.moodEntryDao().upsert(MoodEntry("2026-06-03", 2, "Will be overwritten", 3L))
+        database.goalDao().insert(GoalEntity(name = "Run", startDate = "2026-01-01", targetDate = "2026-02-01"))
 
         val incomingJson = """
             {
@@ -118,13 +118,13 @@ class BackupCodecAndRepositoryTest {
               "version": 1,
               "exportedAt": 1000,
               "entries": [
-                {"date": "2026-06-02", "mood": 4, "description": "Sama persis", "updatedAt": 999},
-                {"date": "2026-06-03", "mood": 6, "description": "Baru ditimpa", "updatedAt": 4},
-                {"date": "2026-06-04", "mood": 5, "description": "Entri baru", "updatedAt": 5}
+                {"date": "2026-06-02", "mood": 4, "description": "Exactly the same", "updatedAt": 999},
+                {"date": "2026-06-03", "mood": 6, "description": "Just overwritten", "updatedAt": 4},
+                {"date": "2026-06-04", "mood": 5, "description": "New entry", "updatedAt": 5}
               ],
               "goals": [
-                {"name": "Lari", "startDate": "2026-01-01", "targetDate": "2026-02-01"},
-                {"name": "Baca", "startDate": "2026-03-01", "targetDate": "2026-04-01"}
+                {"name": "Run", "startDate": "2026-01-01", "targetDate": "2026-02-01"},
+                {"name": "Read", "startDate": "2026-03-01", "targetDate": "2026-04-01"}
               ]
             }
         """.trimIndent()
@@ -141,22 +141,22 @@ class BackupCodecAndRepositoryTest {
         repository.applyImport(payload)
 
         assertNotNull(database.moodEntryDao().getByDate("2026-06-01"))
-        assertEquals("Di luar berkas", database.moodEntryDao().getByDate("2026-06-01")?.description)
+        assertEquals("Outside the file", database.moodEntryDao().getByDate("2026-06-01")?.description)
         assertEquals(6, database.moodEntryDao().getByDate("2026-06-03")?.mood)
         assertEquals(5, database.moodEntryDao().getByDate("2026-06-04")?.mood)
         assertEquals(2, database.goalDao().observeAll().first().size)
     }
 
     @Test
-    fun kegagalan_di_tengah_impor_membatalkan_semua_perubahan() = runBlocking {
+    fun failure_during_import_rolls_back_all_changes() = runBlocking {
         val payload = BackupPayload(
             exportedAt = 1L,
-            entries = listOf(MoodEntry("2026-06-05", 5, "Harus batal", 1L)),
-            goals = listOf(BackupGoalItem("Goal Batal", "2026-01-01", "2026-02-01")),
+            entries = listOf(MoodEntry("2026-06-05", 5, "Must be rolled back", 1L)),
+            goals = listOf(BackupGoalItem("Cancelled Goal", "2026-01-01", "2026-02-01")),
         )
 
         val err = runCatching {
-            repository.applyImport(payload, beforeWriteHook = { throw IOException("Gagal tengah jalan") })
+            repository.applyImport(payload, beforeWriteHook = { throw IOException("Failed midway") })
         }.exceptionOrNull()
 
         assertTrue(err is IOException)
@@ -165,10 +165,10 @@ class BackupCodecAndRepositoryTest {
     }
 
     @Test
-    fun kegagalan_tulis_ekspor_melempar_error() {
+    fun export_write_failure_throws_error() {
         val failingStream = object : OutputStream() {
             override fun write(b: Int) {
-                throw IOException("Penyimpanan penuh")
+                throw IOException("Storage full")
             }
         }
         val err = runCatching { repository.writeUtf8(failingStream, "{}") }.exceptionOrNull()
@@ -176,7 +176,7 @@ class BackupCodecAndRepositoryTest {
     }
 
     @Test
-    fun deskripsi_terlalu_panjang_ditolak_dengan_tanggalnya() {
+    fun too_long_description_is_rejected_with_its_date() {
         val tooLong = "a".repeat(BackupCodec.MAX_DESCRIPTION_LENGTH + 1)
         val json = """
             {
@@ -198,7 +198,7 @@ class BackupCodecAndRepositoryTest {
     }
 
     @Test
-    fun utf8_rusak_ditolak() {
+    fun malformed_utf8_is_rejected() {
         val invalidUtf8Bytes = byteArrayOf(0x7B, 0x22, 0xFF.toByte(), 0xFE.toByte(), 0x22, 0x7D)
         val err = runCatching {
             repository.readUtf8WithLimit(ByteArrayInputStream(invalidUtf8Bytes))

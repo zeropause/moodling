@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val storyGroups by storyGroupsFlow.collectAsState(initial = emptyList())
 
-                // Didaftarkan di level Activity agar tetap menerima hasil saat aktivitas dibuat ulang.
+                // Registered at the Activity level so results still arrive when the activity is recreated.
                 val exportLauncher = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.CreateDocument("application/json"),
                 ) { uri ->

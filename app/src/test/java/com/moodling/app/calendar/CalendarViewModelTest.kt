@@ -82,9 +82,9 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun rentang_tahun_tetap_cocok_di_locale_ar_EG() = runBlocking {
+    fun year_range_still_matches_in_locale_ar_EG() = runBlocking {
         Locale.setDefault(Locale("ar", "EG"))
-        repository.save(date = "2025-06-10", mood = 5, description = "Tenang", today = today)
+        repository.save(date = "2025-06-10", mood = 5, description = "Calm", today = today)
 
         val viewModel = createViewModel()
         val loadedState = withTimeoutOrNull(2_000) {
@@ -100,8 +100,8 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun buka_entri_lama_memuat_isinya() = runBlocking {
-        repository.save(date = "2025-06-10", mood = 4, description = "Cukup tenang", today = today)
+    fun opening_an_existing_entry_loads_its_content() = runBlocking {
+        repository.save(date = "2025-06-10", mood = 4, description = "Fairly calm", today = today)
         val viewModel = createViewModel()
 
         viewModel.openDay(LocalDate.of(2025, 6, 10))
@@ -110,13 +110,13 @@ class CalendarViewModelTest {
         assertNotNull(editor)
         assertTrue(editor!!.hasExistingEntry)
         assertEquals(4, editor.draftMood)
-        assertEquals("Cukup tenang", editor.draftDescription)
+        assertEquals("Fairly calm", editor.draftDescription)
         assertFalse(editor.isDirty)
         assertTrue(editor.canGoNextDay)
     }
 
     @Test
-    fun simpan_baru_menutup_panel_dan_mengisi_kalender() = runBlocking {
+    fun saving_a_new_entry_closes_the_sheet_and_fills_the_calendar() = runBlocking {
         val viewModel = createViewModel()
         val targetDate = LocalDate.of(2025, 6, 12)
 
@@ -124,7 +124,7 @@ class CalendarViewModelTest {
         waitForEditor(viewModel) { it?.date == targetDate }
 
         viewModel.selectMood(5)
-        viewModel.updateDescription("Hari baru")
+        viewModel.updateDescription("New day")
         viewModel.saveEditor()
 
         val closed = waitForEditor(viewModel) { it == null }
@@ -133,33 +133,33 @@ class CalendarViewModelTest {
         val saved = repository.getByDate(targetDate.toString())
         assertNotNull(saved)
         assertEquals(5, saved!!.mood)
-        assertEquals("Hari baru", saved.description)
+        assertEquals("New day", saved.description)
     }
 
     @Test
-    fun edit_entri_memperbarui_isi_dan_menutup_panel() = runBlocking {
+    fun editing_an_entry_updates_content_and_closes_the_sheet() = runBlocking {
         val targetDate = LocalDate.of(2025, 6, 10)
-        repository.save(date = targetDate.toString(), mood = 2, description = "Lelah", today = today)
+        repository.save(date = targetDate.toString(), mood = 2, description = "Tired", today = today)
         val viewModel = createViewModel()
 
         viewModel.openDay(targetDate)
         waitForEditor(viewModel) { it?.date == targetDate }
 
         viewModel.selectMood(6)
-        viewModel.updateDescription("Sudah membaik")
+        viewModel.updateDescription("Feeling better")
         viewModel.saveEditor()
 
         waitForEditor(viewModel) { it == null }
 
         val updated = repository.getByDate(targetDate.toString())
         assertEquals(6, updated?.mood)
-        assertEquals("Sudah membaik", updated?.description)
+        assertEquals("Feeling better", updated?.description)
     }
 
     @Test
-    fun hapus_entri_menghapus_data_dan_menutup_panel() = runBlocking {
+    fun deleting_an_entry_removes_data_and_closes_the_sheet() = runBlocking {
         val targetDate = LocalDate.of(2025, 6, 10)
-        repository.save(date = targetDate.toString(), mood = 3, description = "Biasa", today = today)
+        repository.save(date = targetDate.toString(), mood = 3, description = "Ordinary", today = today)
         val viewModel = createViewModel()
 
         viewModel.openDay(targetDate)
@@ -175,7 +175,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun pindah_hari_dengan_perubahan_dan_buang() = runBlocking {
+    fun changing_day_with_changes_and_discarding() = runBlocking {
         val viewModel = createViewModel()
         val day1 = LocalDate.of(2025, 6, 10)
         val day2 = LocalDate.of(2025, 6, 9)
@@ -184,7 +184,7 @@ class CalendarViewModelTest {
         waitForEditor(viewModel) { it?.date == day1 }
 
         viewModel.selectMood(4)
-        viewModel.updateDescription("Belum disimpan")
+        viewModel.updateDescription("Not saved yet")
         viewModel.requestPreviousDay()
 
         val withDialog = viewModel.editorState.value!!
@@ -197,7 +197,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun pindah_hari_dengan_perubahan_dan_simpan() = runBlocking {
+    fun changing_day_with_changes_and_saving() = runBlocking {
         val viewModel = createViewModel()
         val day1 = LocalDate.of(2025, 6, 10)
         val day2 = LocalDate.of(2025, 6, 9)
@@ -206,7 +206,7 @@ class CalendarViewModelTest {
         waitForEditor(viewModel) { it?.date == day1 }
 
         viewModel.selectMood(5)
-        viewModel.updateDescription("Simpan sebelum pindah")
+        viewModel.updateDescription("Save before moving")
         viewModel.requestPreviousDay()
         assertEquals(PendingEditorAction.OpenDate(day2), viewModel.editorState.value?.pendingAction)
 
@@ -216,11 +216,11 @@ class CalendarViewModelTest {
         assertNotNull(switched)
         val saved = repository.getByDate(day1.toString())
         assertEquals(5, saved?.mood)
-        assertEquals("Simpan sebelum pindah", saved?.description)
+        assertEquals("Save before moving", saved?.description)
     }
 
     @Test
-    fun pindah_hari_dengan_perubahan_dan_lanjut_menulis() = runBlocking {
+    fun changing_day_with_changes_and_keep_writing() = runBlocking {
         val viewModel = createViewModel()
         val day1 = LocalDate.of(2025, 6, 10)
 
@@ -228,7 +228,7 @@ class CalendarViewModelTest {
         waitForEditor(viewModel) { it?.date == day1 }
 
         viewModel.selectMood(3)
-        viewModel.updateDescription("Masih menulis")
+        viewModel.updateDescription("Still writing")
         viewModel.requestPreviousDay()
         assertNotNull(viewModel.editorState.value?.pendingAction)
 
@@ -237,11 +237,11 @@ class CalendarViewModelTest {
         assertNull(editor.pendingAction)
         assertEquals(day1, editor.date)
         assertEquals(3, editor.draftMood)
-        assertEquals("Masih menulis", editor.draftDescription)
+        assertEquals("Still writing", editor.draftDescription)
     }
 
     @Test
-    fun tidak_bisa_maju_melewati_hari_ini() = runBlocking {
+    fun cannot_move_past_today() = runBlocking {
         val viewModel = createViewModel()
 
         viewModel.openDay(today)
@@ -253,7 +253,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun pindah_1_januari_ke_31_desember_mengganti_tahun() = runBlocking {
+    fun moving_from_january_1_to_december_31_changes_the_year() = runBlocking {
         val viewModel = createViewModel()
         val jan1 = LocalDate.of(2025, 1, 1)
         val dec31 = LocalDate.of(2024, 12, 31)
@@ -272,7 +272,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun draf_pulih_dari_saved_state_handle() = runBlocking {
+    fun draft_is_restored_from_saved_state_handle() = runBlocking {
         val savedStateHandle = SavedStateHandle()
         val firstViewModel = createViewModel(savedStateHandle = savedStateHandle)
         val targetDate = LocalDate.of(2025, 6, 10)
@@ -280,7 +280,7 @@ class CalendarViewModelTest {
         firstViewModel.openDay(targetDate)
         waitForEditor(firstViewModel) { it?.date == targetDate }
         firstViewModel.selectMood(4)
-        firstViewModel.updateDescription("Draf penting")
+        firstViewModel.updateDescription("Important draft")
 
         val restoredViewModel = createViewModel(savedStateHandle = savedStateHandle)
         val restored = restoredViewModel.editorState.value
@@ -288,15 +288,15 @@ class CalendarViewModelTest {
         assertNotNull(restored)
         assertEquals(targetDate, restored!!.date)
         assertEquals(4, restored.draftMood)
-        assertEquals("Draf penting", restored.draftDescription)
+        assertEquals("Important draft", restored.draftDescription)
         assertTrue(restored.isDirty)
     }
 
     @Test
-    fun kegagalan_simpan_mempertahankan_draf_dan_panel_terbuka() = runBlocking {
+    fun save_failure_keeps_the_draft_and_the_sheet_open() = runBlocking {
         val failingDao = object : MoodEntryDao {
             override suspend fun upsert(entry: MoodEntry) {
-                throw IOException("Disk penuh")
+                throw IOException("Disk full")
             }
             override suspend fun deleteByDate(date: String) = dao.deleteByDate(date)
             override suspend fun getByDate(date: String): MoodEntry? = dao.getByDate(date)
@@ -310,36 +310,36 @@ class CalendarViewModelTest {
         viewModel.openDay(targetDate)
         waitForEditor(viewModel) { it?.date == targetDate }
         viewModel.selectMood(2)
-        viewModel.updateDescription("Jangan hilang")
+        viewModel.updateDescription("Do not lose this")
         viewModel.saveEditor()
 
         val afterFail = waitForEditor(viewModel) { it?.error == EditorError.SAVE_FAILED }
         assertNotNull(afterFail)
         assertFalse(afterFail!!.isSaving)
         assertEquals(2, afterFail.draftMood)
-        assertEquals("Jangan hilang", afterFail.draftDescription)
+        assertEquals("Do not lose this", afterFail.draftDescription)
     }
 
     @Test
-    fun emisi_database_tidak_menimpa_draf() = runBlocking {
+    fun database_emission_does_not_overwrite_the_draft() = runBlocking {
         val viewModel = createViewModel()
         val targetDate = LocalDate.of(2025, 6, 10)
 
         viewModel.openDay(targetDate)
         waitForEditor(viewModel) { it?.date == targetDate }
         viewModel.selectMood(5)
-        viewModel.updateDescription("Sedang mengetik")
+        viewModel.updateDescription("Typing")
 
-        repository.save(date = targetDate.toString(), mood = 1, description = "Dari luar", today = today)
+        repository.save(date = targetDate.toString(), mood = 1, description = "From outside", today = today)
         viewModel.refreshToday(today)
 
         val current = viewModel.editorState.value!!
         assertEquals(5, current.draftMood)
-        assertEquals("Sedang mengetik", current.draftDescription)
+        assertEquals("Typing", current.draftDescription)
     }
 
     @Test
-    fun deskripsi_panjang_tidak_hilang_saat_pulih_dari_saved_state_handle() = runBlocking {
+    fun long_description_is_not_lost_when_restored_from_saved_state_handle() = runBlocking {
         val savedStateHandle = SavedStateHandle()
         val targetDate = LocalDate.of(2025, 6, 10)
         val longText = "a".repeat(60_000)
@@ -368,7 +368,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun navigasi_bulan_desember_ke_januari_dan_sebaliknya() = runBlocking {
+    fun month_navigation_from_december_to_january_and_back() = runBlocking {
         val viewModel = createViewModel()
         viewModel.openDay(LocalDate.of(2024, 12, 15))
         waitForEditor(viewModel) { it?.date == LocalDate.of(2024, 12, 15) }
@@ -399,7 +399,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun bulan_depan_terkunci() = runBlocking {
+    fun next_month_is_locked() = runBlocking {
         val viewModel = createViewModel()
 
         viewModel.openMonth(7)
@@ -420,7 +420,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun tampilan_dan_bulan_terpilih_pulih_dari_saved_state_handle() = runBlocking {
+    fun view_and_selected_month_are_restored_from_saved_state_handle() = runBlocking {
         val savedStateHandle = SavedStateHandle()
         val firstViewModel = createViewModel(savedStateHandle = savedStateHandle)
 
@@ -435,7 +435,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun urutan_tombol_kembali_panel_lalu_bulan_lalu_tahun() = runBlocking {
+    fun back_button_order_is_sheet_then_month_then_year() = runBlocking {
         val viewModel = createViewModel()
         viewModel.openMonth(5)
         withTimeoutOrNull(2_000) {
@@ -458,7 +458,7 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun bulan_mengikuti_panah_panel_hari() = runBlocking {
+    fun month_follows_the_day_sheet_arrows() = runBlocking {
         val viewModel = createViewModel()
         viewModel.openMonth(6)
         viewModel.openDay(LocalDate.of(2025, 6, 1))

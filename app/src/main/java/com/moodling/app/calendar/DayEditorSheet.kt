@@ -123,7 +123,7 @@ fun DayEditorSheet(
         stringResource(R.string.mood_6_label),
     )
 
-    val formattedDate = formatIndonesianDate(
+    val formattedDate = formatFullDate(
         date = state.date,
         dayOfWeekNames = dayOfWeekNames,
         monthNames = monthNames,
@@ -580,7 +580,7 @@ private fun MoodSelectorRow(
     }
 }
 
-private fun formatIndonesianDate(
+private fun formatFullDate(
     date: LocalDate,
     dayOfWeekNames: Array<String>,
     monthNames: Array<String>,

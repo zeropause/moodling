@@ -442,7 +442,7 @@ class CalendarViewModel(
         savedStateHandle[KEY_EDITOR_ORIGINAL_MOOD] = state.originalMood ?: NO_MOOD
         savedStateHandle[KEY_EDITOR_DRAFT_MOOD] = state.draftMood ?: NO_MOOD
         if (!state.isLoading) {
-            // shortcut: lewati penyimpanan teks > 50.000 karakter ke SavedStateHandle agar tidak melebihi batas transaksi Android, lalu muat ulang dari database saat pulih.
+            // shortcut: skip saving text > 50,000 characters to SavedStateHandle to stay under the Android transaction limit, then reload it from the database on restore.
             if (state.originalDescription.length <= MAX_SAVED_STATE_TEXT_LENGTH) {
                 savedStateHandle[KEY_EDITOR_ORIGINAL_DESCRIPTION] = state.originalDescription
                 savedStateHandle[KEY_EDITOR_ORIGINAL_DESC_OMITTED] = false

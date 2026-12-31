@@ -56,9 +56,9 @@ class GoalViewModelTest {
     }
 
     @Test
-    fun hapus_goal_tidak_menghapus_entries() = runBlocking {
-        moodRepository.save("2026-05-05", 5, "Tetap ada", today = today)
-        val goal = goalRepository.create("Target Mei", "2026-05-01", "2026-05-31")
+    fun deleting_a_goal_does_not_delete_entries() = runBlocking {
+        moodRepository.save("2026-05-05", 5, "Still here", today = today)
+        val goal = goalRepository.create("May target", "2026-05-01", "2026-05-31")
         val viewModel = GoalViewModel(goalRepository, moodRepository, SavedStateHandle(), today)
 
         viewModel.openGoal(goal.id)
@@ -72,32 +72,32 @@ class GoalViewModelTest {
         val entry = moodRepository.getByDate("2026-05-05")
         assertNotNull(entry)
         assertEquals(5, entry?.mood)
-        assertEquals("Tetap ada", entry?.description)
+        assertEquals("Still here", entry?.description)
     }
 
     @Test
-    fun simpan_mood_dari_layar_goal_muncul_di_kalender_dan_tidak_mengubah_bulan_kalender() = runBlocking {
-        val goal = goalRepository.create("Belajar", "2026-03-01", "2026-05-31")
+    fun saving_a_mood_from_the_goal_screen_shows_in_calendar_without_changing_its_month() = runBlocking {
+        val goal = goalRepository.create("Study", "2026-03-01", "2026-05-31")
         val calendarViewModel = CalendarViewModel(moodRepository, SavedStateHandle(), today)
         val goalViewModel = GoalViewModel(goalRepository, moodRepository, SavedStateHandle(), today)
         goalViewModel.openGoal(goal.id)
 
-        // Buka tanggal di Maret dari layar Goal tanpa menyinkronkan bulan kalender.
+        // Open a date in March from the Goal screen without syncing the calendar month.
         calendarViewModel.openDay(LocalDate.of(2026, 3, 15), syncCalendarSelection = false)
         withTimeoutOrNull(2_000) {
             calendarViewModel.editorState.first { it?.date == LocalDate.of(2026, 3, 15) }
         }
         calendarViewModel.selectMood(6)
-        calendarViewModel.updateDescription("Sangat produktif")
+        calendarViewModel.updateDescription("Very productive")
         calendarViewModel.saveEditor()
         withTimeoutOrNull(2_000) {
             calendarViewModel.editorState.first { it == null }
         }
 
-        // Kalender masih di bulan Mei (tidak ikut lompat ke Maret).
+        // The calendar is still on May (it does not jump to March).
         assertEquals(5, calendarViewModel.uiState.value.selectedMonth)
 
-        // Data muncul di detail goal DAN di blok Maret kalender.
+        // The data appears in the goal detail AND in the calendar's March block.
         val detail = withTimeoutOrNull(2_000) {
             goalViewModel.selectedGoalDetail.first { state ->
                 state?.cells?.firstOrNull { it.date == LocalDate.of(2026, 3, 15) }?.status == DayCellStatus.FILLED
@@ -114,26 +114,26 @@ class GoalViewModelTest {
     }
 
     @Test
-    fun form_dan_goal_terpilih_pulih_dari_saved_state_handle() = runBlocking {
+    fun form_and_selected_goal_are_restored_from_saved_state_handle() = runBlocking {
         val handle = SavedStateHandle()
         val first = GoalViewModel(goalRepository, moodRepository, handle, today)
         first.openGoal(42L)
         first.openCreateForm()
-        first.updateName("Lari 10K")
+        first.updateName("Run 10K")
 
         val restored = GoalViewModel(goalRepository, moodRepository, handle, today)
-        assertEquals("Lari 10K", restored.formState.value?.name)
+        assertEquals("Run 10K", restored.formState.value?.name)
         assertEquals(42L, handle.get<Long>("goal_selected_id"))
     }
 
     @Test
-    fun gagal_hapus_goal_tidak_crash_dan_menjaga_goal() = runBlocking {
-        val goal = goalRepository.create("Target Penting", "2026-05-01", "2026-05-31")
+    fun failed_goal_deletion_does_not_crash_and_keeps_the_goal() = runBlocking {
+        val goal = goalRepository.create("Important target", "2026-05-01", "2026-05-31")
         val failingDao = object : GoalDao {
             override suspend fun insert(goal: GoalEntity): Long = database.goalDao().insert(goal)
             override suspend fun update(goal: GoalEntity) = database.goalDao().update(goal)
             override suspend fun deleteById(id: Long) {
-                throw java.io.IOException("Database terkunci")
+                throw java.io.IOException("Database locked")
             }
             override suspend fun getById(id: Long): GoalEntity? = database.goalDao().getById(id)
             override fun observeAll() = database.goalDao().observeAll()

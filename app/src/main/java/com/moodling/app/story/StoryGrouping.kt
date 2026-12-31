@@ -10,8 +10,8 @@ data class StoryMonthGroup(
 )
 
 /**
- * Mengelompokkan entri cerita (berdeskripsi tidak kosong) per bulan,
- * bulan terbaru di atas dan tanggal terbaru di atas di setiap bulan.
+ * Groups story entries (with a non-empty description) by month,
+ * newest month first and newest date first within each month.
  */
 fun groupStoriesByMonth(entries: List<MoodEntry>): List<StoryMonthGroup> {
     val nonEmpty = entries

@@ -39,11 +39,11 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun simpan_dan_ambil_berhasil() = runTest {
+    fun save_and_load_succeeds() = runTest {
         val saved = repository.save(
             date = "2025-06-10",
             mood = 5,
-            description = "Jalan pagi yang tenang",
+            description = "A quiet morning walk",
             today = today,
             updatedAt = 1_000L,
         )
@@ -53,18 +53,18 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun edit_di_tanggal_sama_tetap_satu_baris() = runTest {
+    fun editing_the_same_date_keeps_one_row() = runTest {
         repository.save(
             date = "2025-06-10",
             mood = 3,
-            description = "Awal",
+            description = "Start",
             today = today,
             updatedAt = 1_000L,
         )
         repository.save(
             date = "2025-06-10",
             mood = 6,
-            description = "Berubah jadi sangat baik",
+            description = "Turned very good",
             today = today,
             updatedAt = 2_000L,
         )
@@ -72,13 +72,13 @@ class MoodDatabaseTest {
         val entries = repository.observeRange("2025-01-01", "2025-12-31").first()
         assertEquals(1, entries.size)
         assertEquals(6, entries.first().mood)
-        assertEquals("Berubah jadi sangat baik", entries.first().description)
+        assertEquals("Turned very good", entries.first().description)
         assertEquals(2_000L, entries.first().updatedAt)
     }
 
     @Test
-    fun hapus_per_tanggal() = runTest {
-        repository.save(date = "2025-06-10", mood = 4, description = "Oke", today = today)
+    fun delete_by_date() = runTest {
+        repository.save(date = "2025-06-10", mood = 4, description = "Okay", today = today)
         assertEquals(4, repository.getByDate("2025-06-10")?.mood)
 
         repository.deleteByDate("2025-06-10")
@@ -87,9 +87,9 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun mood_0_ditolak_dan_tidak_menulis() = runTest {
+    fun mood_0_is_rejected_and_not_written() = runTest {
         val error = runCatching {
-            repository.save(date = "2025-06-10", mood = 0, description = "Salah", today = today)
+            repository.save(date = "2025-06-10", mood = 0, description = "Wrong", today = today)
         }.exceptionOrNull()
 
         assertTrue(error is IllegalArgumentException)
@@ -97,9 +97,9 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun mood_7_ditolak_dan_tidak_menulis() = runTest {
+    fun mood_7_is_rejected_and_not_written() = runTest {
         val error = runCatching {
-            repository.save(date = "2025-06-10", mood = 7, description = "Salah", today = today)
+            repository.save(date = "2025-06-10", mood = 7, description = "Wrong", today = today)
         }.exceptionOrNull()
 
         assertTrue(error is IllegalArgumentException)
@@ -107,10 +107,10 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun tanggal_besok_ditolak_dan_tidak_menulis() = runTest {
+    fun tomorrow_is_rejected_and_not_written() = runTest {
         val tomorrow = today.plusDays(1).toString()
         val error = runCatching {
-            repository.save(date = tomorrow, mood = 4, description = "Masa depan", today = today)
+            repository.save(date = tomorrow, mood = 4, description = "Future", today = today)
         }.exceptionOrNull()
 
         assertTrue(error is IllegalArgumentException)
@@ -118,9 +118,9 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun tanggal_hari_ini_diterima() = runTest {
+    fun today_is_accepted() = runTest {
         val todayStr = today.toString()
-        repository.save(date = todayStr, mood = 5, description = "Hari ini", today = today)
+        repository.save(date = todayStr, mood = 5, description = "Today", today = today)
 
         val loaded = repository.getByDate(todayStr)
         assertEquals(todayStr, loaded?.date)
@@ -128,9 +128,9 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun tanggal_2025_02_29_ditolak_dan_tidak_menulis() = runTest {
+    fun date_2025_02_29_is_rejected_and_not_written() = runTest {
         val error = runCatching {
-            repository.save(date = "2025-02-29", mood = 4, description = "Bukan kabisat", today = today)
+            repository.save(date = "2025-02-29", mood = 4, description = "Not a leap year", today = today)
         }.exceptionOrNull()
 
         assertTrue(error is IllegalArgumentException)
@@ -138,8 +138,8 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun tanggal_2024_02_29_diterima() = runTest {
-        repository.save(date = "2024-02-29", mood = 6, description = "Tahun kabisat", today = today)
+    fun date_2024_02_29_is_accepted() = runTest {
+        repository.save(date = "2024-02-29", mood = 6, description = "Leap year", today = today)
 
         val loaded = repository.getByDate("2024-02-29")
         assertEquals("2024-02-29", loaded?.date)
@@ -147,7 +147,7 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun deskripsi_kosong_diterima_dan_tidak_masuk_cerita() = runTest {
+    fun empty_description_is_accepted_and_excluded_from_stories() = runTest {
         repository.save(date = "2025-06-10", mood = 4, description = "", today = today)
         repository.save(date = "2025-06-11", mood = 3, description = "   ", today = today)
 
@@ -157,22 +157,22 @@ class MoodDatabaseTest {
     }
 
     @Test
-    fun deskripsi_newline_saja_dirapikan_dan_tidak_masuk_cerita() = runTest {
+    fun newline_only_description_is_trimmed_and_excluded_from_stories() = runTest {
         repository.save(date = "2025-06-12", mood = 5, description = "\n  \n\t\n", today = today)
-        repository.save(date = "2025-06-13", mood = 6, description = "\n  Hari cerah  \n", today = today)
+        repository.save(date = "2025-06-13", mood = 6, description = "\n  Sunny day  \n", today = today)
 
         assertEquals("", repository.getByDate("2025-06-12")?.description)
-        assertEquals("Hari cerah", repository.getByDate("2025-06-13")?.description)
+        assertEquals("Sunny day", repository.getByDate("2025-06-13")?.description)
         val stories = repository.observeStories().first()
         assertEquals(listOf("2025-06-13"), stories.map { it.date })
     }
 
     @Test
-    fun rentang_tanggal_dan_urutan_cerita_terbaru_dulu() = runTest {
-        repository.save(date = "2024-12-31", mood = 2, description = "Akhir 2024", today = today)
-        repository.save(date = "2025-01-05", mood = 5, description = "Awal tahun", today = today)
+    fun date_range_and_stories_ordered_newest_first() = runTest {
+        repository.save(date = "2024-12-31", mood = 2, description = "End of 2024", today = today)
+        repository.save(date = "2025-01-05", mood = 5, description = "Start of year", today = today)
         repository.save(date = "2025-03-10", mood = 4, description = "", today = today)
-        repository.save(date = "2025-06-01", mood = 6, description = "Bulan Juni", today = today)
+        repository.save(date = "2025-06-01", mood = 6, description = "Month of June", today = today)
 
         val inRange2025 = repository.observeRange("2025-01-01", "2025-12-31").first()
         assertEquals(

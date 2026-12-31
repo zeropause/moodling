@@ -266,15 +266,15 @@ fun GoalFormSheet(
         val initialDate = runCatching { LocalDate.parse(currentIso) }.getOrDefault(LocalDate.now())
         val baseContext = LocalContext.current
         val baseConfig = LocalConfiguration.current
-        val idLocale = remember { Locale("id", "ID") }
-        val idConfig = remember(baseConfig) {
+        val englishLocale = remember { Locale.US }
+        val englishConfig = remember(baseConfig) {
             Configuration(baseConfig).apply {
-                setLocale(idLocale)
-                setLayoutDirection(idLocale)
+                setLocale(englishLocale)
+                setLayoutDirection(englishLocale)
             }
         }
-        val idContext = remember(baseContext, idConfig) {
-            baseContext.createConfigurationContext(idConfig)
+        val englishContext = remember(baseContext, englishConfig) {
+            baseContext.createConfigurationContext(englishConfig)
         }
         val pickerColors = DatePickerDefaults.colors(
             containerColor = palette.background,
@@ -298,8 +298,8 @@ fun GoalFormSheet(
             mutableStateOf<Long?>(GoalDateConverter.localDateToUtcMillis(initialDate))
         }
 
-        // Pasang configuration Indonesia untuk rememberDatePickerState, dan context+configuration Indonesia
-        // hanya di dalam isi DatePickerDialog agar Dialog tetap memakai Activity context untuk token window-nya.
+        // Provide the English configuration for rememberDatePickerState, and the English context+configuration
+        // only inside the DatePickerDialog content so the Dialog keeps using the Activity context for its window token.
         DatePickerDialog(
             onDismissRequest = { activePicker = ActiveDatePicker.NONE },
             colors = pickerColors,
@@ -335,8 +335,8 @@ fun GoalFormSheet(
             },
         ) {
             CompositionLocalProvider(
-                LocalContext provides idContext,
-                LocalConfiguration provides idConfig,
+                LocalContext provides englishContext,
+                LocalConfiguration provides englishConfig,
             ) {
                 val pickerState = rememberDatePickerState(
                     initialSelectedDateMillis = GoalDateConverter.localDateToUtcMillis(initialDate),

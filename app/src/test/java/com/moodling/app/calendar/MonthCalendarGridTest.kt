@@ -12,7 +12,7 @@ import java.time.LocalDate
 class MonthCalendarGridTest {
 
     @Test
-    fun posisi_tanggal_1_januari_2026_hari_kamis_kolom_ke_5() {
+    fun january_1_2026_is_a_thursday_in_column_5() {
         val today = LocalDate.of(2026, 1, 10)
         val block = buildMonthBlockGrid(
             year = 2026,
@@ -21,7 +21,7 @@ class MonthCalendarGridTest {
             entriesByDate = emptyMap(),
         )
 
-        // Kolom mulai Minggu: 0=Min, 1=Sen, 2=Sel, 3=Rab, 4=Kam (kolom ke-5)
+        // Columns start on Sunday: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu (5th column)
         assertEquals(4, sundayBasedColumn(LocalDate.of(2026, 1, 1)))
         for (col in 0..3) {
             assertNull(block.weeks[0][col])
@@ -30,7 +30,7 @@ class MonthCalendarGridTest {
     }
 
     @Test
-    fun bulan_6_minggu_mei_2026_dan_agustus_2026() {
+    fun six_week_months_may_2026_and_august_2026() {
         val today = LocalDate.of(2026, 12, 1)
 
         val may2026 = buildMonthBlockGrid(2026, 5, today, emptyMap())
@@ -45,7 +45,7 @@ class MonthCalendarGridTest {
     }
 
     @Test
-    fun februari_kabisat_29_hari_dan_bukan_kabisat_28_hari() {
+    fun february_has_29_days_in_leap_years_and_28_otherwise() {
         val today = LocalDate.of(2026, 6, 15)
 
         val feb2024 = buildMonthBlockGrid(2024, 2, today, emptyMap())
@@ -58,12 +58,12 @@ class MonthCalendarGridTest {
     }
 
     @Test
-    fun hari_ini_dan_bulan_depan_dan_jumlah_terisi() {
+    fun today_and_next_month_and_filled_count() {
         val today = LocalDate.of(2025, 6, 15)
         val entries = listOf(
-            MoodEntry(date = "2025-06-01", mood = 4, description = "Awal", updatedAt = 1L),
+            MoodEntry(date = "2025-06-01", mood = 4, description = "Start", updatedAt = 1L),
             MoodEntry(date = "2025-06-15", mood = 5, description = "", updatedAt = 2L),
-            MoodEntry(date = "2025-06-16", mood = 6, description = "Masa depan", updatedAt = 3L),
+            MoodEntry(date = "2025-06-16", mood = 6, description = "Future", updatedAt = 3L),
         )
 
         val blocks = buildYearMonthBlocks(2025, today, entries)

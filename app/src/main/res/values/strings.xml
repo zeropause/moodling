@@ -2,125 +2,125 @@
 <resources>
     <string name="app_name">Moodling</string>
 
-    <string name="previous_year">Tahun sebelumnya</string>
-    <string name="next_year">Tahun berikutnya</string>
-    <string name="previous_month">Bulan sebelumnya</string>
-    <string name="next_month">Bulan berikutnya</string>
-    <string name="back_to_year">Kembali ke tampilan tahun</string>
-    <string name="month_block_open">Buka bulan</string>
-    <string name="month_block_description_filled">%1$s %2$d, %3$d hari terisi</string>
-    <string name="month_block_description_empty">%1$s %2$d, belum ada catatan</string>
-    <string name="month_block_description_future">%1$s %2$d, belum tiba</string>
+    <string name="previous_year">Previous year</string>
+    <string name="next_year">Next year</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="back_to_year">Back to year view</string>
+    <string name="month_block_open">Open month</string>
+    <string name="month_block_description_filled">%1$s %2$d, days filled in: %3$d</string>
+    <string name="month_block_description_empty">%1$s %2$d, no entries yet</string>
+    <string name="month_block_description_future">%1$s %2$d, not here yet</string>
 
-    <string name="mood_1_label">Sangat buruk</string>
-    <string name="mood_2_label">Buruk</string>
-    <string name="mood_3_label">Kurang</string>
-    <string name="mood_4_label">Lumayan</string>
-    <string name="mood_5_label">Baik</string>
-    <string name="mood_6_label">Sangat baik</string>
+    <string name="mood_1_label">Very bad</string>
+    <string name="mood_2_label">Bad</string>
+    <string name="mood_3_label">Not great</string>
+    <string name="mood_4_label">Okay</string>
+    <string name="mood_5_label">Good</string>
+    <string name="mood_6_label">Very good</string>
 
-    <string name="day_status_empty">belum diisi</string>
-    <string name="day_status_future">hari depan, terkunci</string>
-    <string name="day_status_today">hari ini</string>
-    <string name="day_status_has_description">ada deskripsi</string>
+    <string name="day_status_empty">not filled in</string>
+    <string name="day_status_future">future day, locked</string>
+    <string name="day_status_today">today</string>
+    <string name="day_status_has_description">has description</string>
     <string name="day_content_description">%1$d %2$s %3$d, %4$s</string>
-    <string name="day_action_open">Buka catatan</string>
+    <string name="day_action_open">Open entry</string>
 
-    <string name="editor_previous_day">Hari sebelumnya</string>
-    <string name="editor_next_day">Hari berikutnya</string>
-    <string name="editor_description_placeholder">Apa yang bikin kamu merasa begini?</string>
-    <string name="editor_pick_mood_hint">Pilih mood dulu</string>
+    <string name="editor_previous_day">Previous day</string>
+    <string name="editor_next_day">Next day</string>
+    <string name="editor_description_placeholder">What made you feel this way?</string>
+    <string name="editor_pick_mood_hint">Pick a mood first</string>
     <string name="editor_mood_option_description">%1$d, %2$s</string>
-    <string name="editor_save">Simpan</string>
-    <string name="editor_delete">Hapus</string>
-    <string name="editor_cancel">Batal</string>
-    <string name="editor_delete_title">Hapus catatan ini?</string>
-    <string name="editor_delete_message">Mood dan deskripsi pada hari ini akan dihapus.</string>
-    <string name="editor_unsaved_title">Perubahan belum disimpan</string>
-    <string name="editor_unsaved_message">Tulisanmu di tanggal ini belum disimpan.</string>
-    <string name="editor_unsaved_discard">Buang</string>
-    <string name="editor_unsaved_keep_writing">Lanjut menulis</string>
-    <string name="editor_save_error">Gagal menyimpan. Coba lagi.</string>
-    <string name="editor_delete_error">Gagal menghapus. Coba lagi.</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_delete">Delete</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_delete_title">Delete this entry?</string>
+    <string name="editor_delete_message">The mood and description for this day will be deleted.</string>
+    <string name="editor_unsaved_title">Unsaved changes</string>
+    <string name="editor_unsaved_message">What you wrote for this date has not been saved.</string>
+    <string name="editor_unsaved_discard">Discard</string>
+    <string name="editor_unsaved_keep_writing">Keep writing</string>
+    <string name="editor_save_error">Could not save. Try again.</string>
+    <string name="editor_delete_error">Could not delete. Try again.</string>
 
-    <string name="tab_calendar">Kalender</string>
-    <string name="tab_goal">Goal</string>
-    <string name="tab_story">Cerita</string>
-    <string name="story_title">Cerita</string>
-    <string name="story_empty_message">Belum ada cerita. Tambahkan deskripsi pada mood di kalender.</string>
-    <string name="story_backup_button">Cadangan</string>
-    <string name="backup_title">Cadangan</string>
-    <string name="backup_export_button">Ekspor</string>
-    <string name="backup_export_description">Simpan seluruh mood dan goal ke berkas JSON. Berkas ini tidak dienkripsi dan dapat dibaca siapa pun yang memegangnya.</string>
-    <string name="backup_import_button">Impor</string>
-    <string name="backup_import_description">Baca berkas cadangan JSON dan periksa isinya sebelum menulis ke aplikasi. Entri yang tidak ada di berkas tetap tersimpan.</string>
-    <string name="backup_export_success">Cadangan berhasil disimpan.</string>
-    <string name="backup_export_error">Gagal menyimpan cadangan. Coba lagi.</string>
-    <string name="backup_import_success">%1$d entri baru, %2$d diperbarui, %3$d goal baru.</string>
-    <string name="backup_import_confirm_title">Konfirmasi impor</string>
-    <string name="backup_import_confirm_message">%1$d entri baru, %2$d entri akan ditimpa, dan %3$d goal baru. Entri yang tidak ada di berkas tetap tersimpan.</string>
-    <string name="backup_import_confirm_action">Impor</string>
-    <string name="backup_working">Memproses...</string>
-    <string name="backup_error_invalid_json">Berkas JSON tidak valid atau rusak.</string>
-    <string name="backup_error_malformed_utf8">Berkas memuat pengodean teks UTF-8 yang rusak.</string>
-    <string name="backup_error_file_too_large">Ukuran berkas melebihi batas 20 MB.</string>
-    <string name="backup_error_read_failed">Gagal membaca berkas cadangan.</string>
-    <string name="backup_error_import_failed">Impor gagal di tengah proses. Tidak ada data yang diubah.</string>
-    <string name="backup_error_unknown_app">Berkas bukan cadangan Moodling yang dikenali.</string>
-    <string name="backup_error_unsupported_version">Versi cadangan tidak didukung: %1$s.</string>
-    <string name="backup_error_invalid_exported_at">Nilai exportedAt tidak valid.</string>
-    <string name="backup_error_missing_entries">Bagian entries tidak ditemukan atau bukan daftar.</string>
-    <string name="backup_error_missing_goals">Bagian goals tidak ditemukan atau bukan daftar.</string>
-    <string name="backup_error_entry_not_object">Entri baris %1$s bukan objek JSON yang valid.</string>
-    <string name="backup_error_entry_date_type">Entri baris %1$s memiliki tanggal yang bukan teks.</string>
-    <string name="backup_error_entry_mood_type">Entri tanggal %1$s (baris %2$s): mood harus bilangan bulat 1 sampai 6.</string>
-    <string name="backup_error_entry_description_type">Entri tanggal %1$s (baris %2$s): deskripsi harus berupa teks.</string>
-    <string name="backup_error_entry_description_too_long">Entri tanggal %1$s (baris %2$s): deskripsi melebihi 500.000 karakter.</string>
-    <string name="backup_error_entry_updated_at_invalid">Entri tanggal %1$s (baris %2$s): updatedAt tidak valid.</string>
-    <string name="backup_error_entry_duplicate_date">Tanggal ganda ditemukan pada entri: %1$s (baris %2$s).</string>
-    <string name="backup_error_entry_invalid">Entri tanggal %1$s (baris %2$s) tidak valid.</string>
-    <string name="backup_error_goal_not_object">Goal baris %1$s bukan objek JSON yang valid.</string>
-    <string name="backup_error_goal_field_type">Goal baris %1$s memiliki kolom teks yang tidak valid.</string>
-    <string name="backup_error_goal_invalid">Goal baris %1$s tidak valid: %2$s</string>
-    <string name="goal_title">Goal</string>
-    <string name="goal_create">Buat goal</string>
-    <string name="goal_edit">Ubah</string>
-    <string name="goal_delete">Hapus</string>
-    <string name="goal_back_to_list">Kembali ke daftar goal</string>
-    <string name="goal_empty_message">Belum ada goal. Buat satu untuk melihat hari-harimu menuju target.</string>
-    <string name="goal_status_not_started">Belum mulai</string>
-    <string name="goal_status_completed">Selesai</string>
-    <string name="goal_status_in_progress">%1$d hari lagi · %2$d%%</string>
-    <string name="goal_form_title_create">Buat goal</string>
-    <string name="goal_form_title_edit">Ubah goal</string>
-    <string name="goal_form_name_label">Nama goal</string>
-    <string name="goal_form_name_placeholder">Contoh: Marathon Jakarta</string>
-    <string name="goal_form_start_label">Tanggal mulai</string>
-    <string name="goal_form_target_label">Tanggal target</string>
-    <string name="goal_form_save">Simpan</string>
-    <string name="goal_form_ok">Pilih</string>
-    <string name="goal_delete_title">Hapus goal ini?</string>
-    <string name="goal_delete_message">Mood yang sudah tersimpan tidak ikut terhapus.</string>
-    <string name="goal_unsaved_title">Perubahan belum disimpan</string>
-    <string name="goal_unsaved_message">Perubahan pada goal ini belum disimpan.</string>
-    <string name="goal_picker_title">Pilih tanggal</string>
-    <string name="goal_error_name_empty">Nama goal wajib diisi.</string>
-    <string name="goal_error_name_too_long">Nama goal maksimal 60 karakter.</string>
-    <string name="goal_error_start_invalid">Tanggal mulai tidak valid.</string>
-    <string name="goal_error_target_invalid">Tanggal target tidak valid.</string>
-    <string name="goal_error_target_not_after_start">Tanggal target harus setelah tanggal mulai.</string>
-    <string name="goal_error_range_too_long">Rentang goal maksimal 3660 hari.</string>
-    <string name="goal_error_save_failed">Gagal menyimpan goal. Coba lagi.</string>
-    <string name="goal_error_delete_failed">Gagal menghapus goal. Coba lagi.</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_goal">Goals</string>
+    <string name="tab_story">Stories</string>
+    <string name="story_title">Stories</string>
+    <string name="story_empty_message">No stories yet. Add a description to a mood in the calendar.</string>
+    <string name="story_backup_button">Backup</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_export_button">Export</string>
+    <string name="backup_export_description">Save all moods and goals to a JSON file. The file is not encrypted and can be read by anyone who has it.</string>
+    <string name="backup_import_button">Import</string>
+    <string name="backup_import_description">Read a JSON backup file and check its contents before writing to the app. Entries that are not in the file are kept.</string>
+    <string name="backup_export_success">Backup saved.</string>
+    <string name="backup_export_error">Could not save the backup. Try again.</string>
+    <string name="backup_import_success">New entries: %1$d. Updated: %2$d. New goals: %3$d.</string>
+    <string name="backup_import_confirm_title">Confirm import</string>
+    <string name="backup_import_confirm_message">New entries: %1$d. Entries to overwrite: %2$d. New goals: %3$d. Entries that are not in the file are kept.</string>
+    <string name="backup_import_confirm_action">Import</string>
+    <string name="backup_working">Working...</string>
+    <string name="backup_error_invalid_json">The JSON file is invalid or corrupted.</string>
+    <string name="backup_error_malformed_utf8">The file contains malformed UTF-8 text.</string>
+    <string name="backup_error_file_too_large">The file is larger than the 20 MB limit.</string>
+    <string name="backup_error_read_failed">Could not read the backup file.</string>
+    <string name="backup_error_import_failed">The import failed partway through. No data was changed.</string>
+    <string name="backup_error_unknown_app">The file is not a recognized Moodling backup.</string>
+    <string name="backup_error_unsupported_version">Unsupported backup version: %1$s.</string>
+    <string name="backup_error_invalid_exported_at">The exportedAt value is invalid.</string>
+    <string name="backup_error_missing_entries">The entries section is missing or is not a list.</string>
+    <string name="backup_error_missing_goals">The goals section is missing or is not a list.</string>
+    <string name="backup_error_entry_not_object">Entry in row %1$s is not a valid JSON object.</string>
+    <string name="backup_error_entry_date_type">Entry in row %1$s has a date that is not text.</string>
+    <string name="backup_error_entry_mood_type">Entry for %1$s (row %2$s): mood must be a whole number from 1 to 6.</string>
+    <string name="backup_error_entry_description_type">Entry for %1$s (row %2$s): description must be text.</string>
+    <string name="backup_error_entry_description_too_long">Entry for %1$s (row %2$s): description is longer than 500,000 characters.</string>
+    <string name="backup_error_entry_updated_at_invalid">Entry for %1$s (row %2$s): updatedAt is invalid.</string>
+    <string name="backup_error_entry_duplicate_date">Duplicate entry date: %1$s (row %2$s).</string>
+    <string name="backup_error_entry_invalid">Entry for %1$s (row %2$s) is invalid.</string>
+    <string name="backup_error_goal_not_object">Goal in row %1$s is not a valid JSON object.</string>
+    <string name="backup_error_goal_field_type">Goal in row %1$s has an invalid text field.</string>
+    <string name="backup_error_goal_invalid">Goal in row %1$s is invalid: %2$s</string>
+    <string name="goal_title">Goals</string>
+    <string name="goal_create">Create goal</string>
+    <string name="goal_edit">Edit</string>
+    <string name="goal_delete">Delete</string>
+    <string name="goal_back_to_list">Back to goal list</string>
+    <string name="goal_empty_message">No goals yet. Create one to see your days leading up to the target.</string>
+    <string name="goal_status_not_started">Not started</string>
+    <string name="goal_status_completed">Completed</string>
+    <string name="goal_status_in_progress">Days left: %1$d · %2$d%%</string>
+    <string name="goal_form_title_create">Create goal</string>
+    <string name="goal_form_title_edit">Edit goal</string>
+    <string name="goal_form_name_label">Goal name</string>
+    <string name="goal_form_name_placeholder">Example: Jakarta Marathon</string>
+    <string name="goal_form_start_label">Start date</string>
+    <string name="goal_form_target_label">Target date</string>
+    <string name="goal_form_save">Save</string>
+    <string name="goal_form_ok">Select</string>
+    <string name="goal_delete_title">Delete this goal?</string>
+    <string name="goal_delete_message">Moods you have already saved will not be deleted.</string>
+    <string name="goal_unsaved_title">Unsaved changes</string>
+    <string name="goal_unsaved_message">Changes to this goal have not been saved.</string>
+    <string name="goal_picker_title">Select date</string>
+    <string name="goal_error_name_empty">Goal name is required.</string>
+    <string name="goal_error_name_too_long">Goal name can be at most 60 characters.</string>
+    <string name="goal_error_start_invalid">Start date is invalid.</string>
+    <string name="goal_error_target_invalid">Target date is invalid.</string>
+    <string name="goal_error_target_not_after_start">Target date must be after the start date.</string>
+    <string name="goal_error_range_too_long">A goal can span at most 3660 days.</string>
+    <string name="goal_error_save_failed">Could not save the goal. Try again.</string>
+    <string name="goal_error_delete_failed">Could not delete the goal. Try again.</string>
 
     <string-array name="day_of_week_names">
-        <item>Senin</item>
-        <item>Selasa</item>
-        <item>Rabu</item>
-        <item>Kamis</item>
-        <item>Jumat</item>
-        <item>Sabtu</item>
-        <item>Minggu</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
     </string-array>
 
     <string-array name="month_short_names">
@@ -128,38 +128,38 @@
         <item>Feb</item>
         <item>Mar</item>
         <item>Apr</item>
-        <item>Mei</item>
+        <item>May</item>
         <item>Jun</item>
         <item>Jul</item>
-        <item>Agu</item>
+        <item>Aug</item>
         <item>Sep</item>
-        <item>Okt</item>
+        <item>Oct</item>
         <item>Nov</item>
-        <item>Des</item>
+        <item>Dec</item>
     </string-array>
 
     <string-array name="weekday_short_names">
-        <item>Min</item>
-        <item>Sen</item>
-        <item>Sel</item>
-        <item>Rab</item>
-        <item>Kam</item>
-        <item>Jum</item>
-        <item>Sab</item>
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
     </string-array>
 
     <string-array name="month_names">
-        <item>Januari</item>
-        <item>Februari</item>
-        <item>Maret</item>
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
         <item>April</item>
-        <item>Mei</item>
-        <item>Juni</item>
-        <item>Juli</item>
-        <item>Agustus</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
         <item>September</item>
-        <item>Oktober</item>
+        <item>October</item>
         <item>November</item>
-        <item>Desember</item>
+        <item>December</item>
     </string-array>
 </resources>

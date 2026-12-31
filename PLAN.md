@@ -1,122 +1,122 @@
-# Moodling: spesifikasi
+# Moodling: specification
 
-Aplikasi Android lokal. Kalender titik setahun: satu titik = satu hari, warnanya = mood hari itu, dan setiap mood bisa diberi deskripsi.
+A local Android app. A year-long dot calendar: one dot = one day, its color = that day's mood, and every mood can have a description.
 
-## Aturan kerja
-- Kerjakan **hanya fase yang diminta**, lalu berhenti dan laporkan hasilnya. Mandor akan meninjau sebelum fase berikutnya.
-- Jangan menambah fitur atau dependency di luar dokumen ini. Kalau terasa perlu, tanyakan dulu.
-- Jangan commit atau push. Mandor yang mengurus git.
-- Laporkan perintah yang dijalankan beserta hasil sebenarnya, termasuk yang gagal.
+## Working rules
+- Work on **only the requested phase**, then stop and report the result. The foreman will review it before the next phase.
+- Do not add features or dependencies beyond this document. If one seems necessary, ask first.
+- Do not commit or push. The foreman handles git.
+- Report the commands you ran with their actual results, including failures.
 
-## Teknologi
-- Kotlin, Jetpack Compose (Material 3), Room (SQLite). Satu modul `app`.
-- Package dan applicationId: `com.moodling.app`. Nama aplikasi: `Moodling`.
-- `compileSdk` 34, `targetSdk` 34, `minSdk` 26. JDK 21 untuk menjalankan Gradle.
-- Pilih versi AGP, Kotlin, Compose BOM, dan Room yang stabil serta kompatibel dengan compileSdk 34.
-- Lokasi SDK dibaca dari `local.properties` (tidak ikut git). Platform android-34 dan build-tools 34.0.0 sudah terpasang.
-- Gradle Kotlin DSL, version catalog, dan Gradle wrapper ikut disimpan di proyek.
-- Alur: UI -> ViewModel -> DAO -> SQLite. Tanpa framework DI dan tanpa multi-modul.
+## Technology
+- Kotlin, Jetpack Compose (Material 3), Room (SQLite). A single `app` module.
+- Package and applicationId: `com.moodling.app`. App name: `Moodling`.
+- `compileSdk` 34, `targetSdk` 34, `minSdk` 26. JDK 21 to run Gradle.
+- Choose stable versions of AGP, Kotlin, Compose BOM, and Room that are compatible with compileSdk 34.
+- The SDK location is read from `local.properties` (not tracked by git). Platform android-34 and build-tools 34.0.0 are already installed.
+- The Gradle Kotlin DSL, version catalog, and Gradle wrapper are kept in the project.
+- Flow: UI -> ViewModel -> DAO -> SQLite. No DI framework and no multi-module setup.
 
-## Privasi
-- Tanpa izin `INTERNET`, login, analytics, atau iklan.
-- `android:allowBackup="false"`, dan data dikecualikan dari cloud backup maupun device transfer (`dataExtractionRules`).
+## Privacy
+- No `INTERNET` permission, login, analytics, or ads.
+- `android:allowBackup="false"`, and data is excluded from both cloud backup and device transfer (`dataExtractionRules`).
 
 ## Data
-Tabel `entries`:
+Table `entries`:
 
-| Kolom | Tipe | Keterangan |
+| Column | Type | Notes |
 |---|---|---|
-| `date` | TEXT, primary key | Tanggal lokal ISO `yyyy-MM-dd` |
-| `mood` | INTEGER | Wajib, 1 sampai 6 |
-| `description` | TEXT | Deskripsi mood, boleh kosong |
-| `updatedAt` | INTEGER | Epoch milidetik |
+| `date` | TEXT, primary key | Local ISO date `yyyy-MM-dd` |
+| `mood` | INTEGER | Required, 1 to 6 |
+| `description` | TEXT | Mood description, may be empty |
+| `updatedAt` | INTEGER | Epoch milliseconds |
 
-- Satu hari = satu mood + satu deskripsi. Menyimpan lagi di tanggal sama memperbarui entri itu.
-- Mood di luar 1..6 dan tanggal setelah hari ini ditolak sebelum masuk database.
+- One day = one mood + one description. Saving again on the same date updates that entry.
+- Moods outside 1..6 and dates after today are rejected before reaching the database.
 
-## Skala mood
+## Mood scale
 
-| Skala | Label | Warna |
+| Scale | Label | Color |
 |---|---|---|
-| 1 | Sangat buruk | `#8B1E1E` |
-| 2 | Buruk | `#D9572B` |
-| 3 | Kurang | `#E9A23B` |
-| 4 | Lumayan | `#A9C46C` |
-| 5 | Baik | `#3F9C8F` |
-| 6 | Sangat baik | `#2F6FB5` |
+| 1 | Very bad | `#8B1E1E` |
+| 2 | Bad | `#D9572B` |
+| 3 | Not great | `#E9A23B` |
+| 4 | Okay | `#A9C46C` |
+| 5 | Good | `#3F9C8F` |
+| 6 | Very good | `#2F6FB5` |
 
-Hanya satu palet. Angka dan label selalu tampil di panel, jadi mood tidak dibedakan lewat warna saja.
+There is only one palette. Numbers and labels are always shown in the sheet, so moods are not distinguished by color alone.
 
-## Tema
-Mengikuti tema terang/gelap HP sejak awal lewat `isSystemInDarkTheme()`, termasuk latar jendela saat aplikasi dibuka. Enam warna mood sama di kedua tema.
+## Theme
+Follows the phone's light/dark theme from launch via `isSystemInDarkTheme()`, including the window background when the app opens. The six mood colors are the same in both themes.
 
-## Arahan desain
-Karakter: jujur, tenang, pribadi, seperti buku harian yang diisi satu titik sehari. Arahan ini disusun dengan prinsip unslop oleh @heydamir (CC BY 4.0).
+## Design direction
+Character: honest, calm, personal, like a diary filled in one dot a day. This direction was put together using the unslop principles by @heydamir (CC BY 4.0).
 
-- **Warna hanya milik mood.** Latar, teks, tombol, dan navigasi netral. Jangan pakai skema ungu bawaan Material atau dynamic color. Tanpa gradien, glow, bayangan, emoji, atau kartu pembungkus kalender.
+- **Color belongs only to mood.** Background, text, buttons, and navigation are neutral. Do not use Material's default purple scheme or dynamic color. No gradients, glows, shadows, emoji, or card wrapping the calendar.
 
-| Peran | Terang | Gelap |
+| Role | Light | Dark |
 |---|---|---|
-| Latar | `#F7F7F5` | `#141415` |
-| Teks utama | `#1E1E1C` | `#EDEDEB` |
-| Teks sekunder | `#62625D` | `#A3A39E` |
-| Titik kosong | `#DEDEDA` | `#2E2E30` |
+| Background | `#F7F7F5` | `#141415` |
+| Primary text | `#1E1E1C` | `#EDEDEB` |
+| Secondary text | `#62625D` | `#A3A39E` |
+| Empty dot | `#DEDEDA` | `#2E2E30` |
 
-- **Ciri khas:** titik yang punya deskripsi berlubang kecil di tengah, seperti manik-manik, dengan warna latar. Tanda yang sama dipakai di Cerita Mood. Jangan ada hiasan lain.
-- **Titik:** lingkaran penuh berukuran sama. Hari depan hanya garis tepi tipis. Hari ini diberi ring warna teks utama dengan celah. Di tema gelap, titik mood 1 diberi garis tepi tipis terang supaya merah pekatnya tetap terlihat.
-- **Huruf:** angka tahun memakai `FontFamily.Serif` 32sp; sisanya font sistem, 12sp ke atas, berat 400/500, angka tabular. Tanpa huruf kapital semua.
-- **Tata letak:** kelipatan 4dp, margin tepi 16dp. Kepala halaman: tahun di kiri, panah tahun sebelum/sesudah di kanan (area sentuh 48dp). Lalu label bulan, kisi, dan legenda. Label tanggal cukup 1, 5, 10, 15, 20, 25, 30. Tinggi baris mengisi layar dengan minimum 20dp; kalau layar pendek, kisi bisa digulir.
-- **Legenda:** enam titik dengan angka 1 sampai 6, dengan "Sangat buruk" di ujung kiri dan "Sangat baik" di ujung kanan.
-- **Teks antarmuka:** pendek, tanpa tanda seru, tanpa sapaan.
-- **Gerak:** hanya transisi warna singkat saat titik berubah. Tanpa animasi berulang.
+- **Signature:** dots with a description have a small hole in the middle, like beads, in the background color. The same mark is used in Mood Stories. No other decoration.
+- **Dots:** full circles of equal size. Future days are only a thin outline. Today gets a ring in the primary text color with a gap. In the dark theme, mood 1 dots get a thin light outline so their deep red stays visible.
+- **Type:** the year number uses `FontFamily.Serif` 32sp; everything else uses the system font, 12sp and up, weight 400/500, tabular figures. No all caps.
+- **Layout:** multiples of 4dp, 16dp edge margins. Page header: year on the left, previous/next year arrows on the right (48dp touch targets). Then month labels, the grid, and the legend. Date labels only need 1, 5, 10, 15, 20, 25, 30. Row height fills the screen with a 20dp minimum; on short screens the grid can scroll.
+- **Legend:** six dots numbered 1 to 6, with "Very bad" at the left end and "Very good" at the right end.
+- **Interface text:** short, no exclamation marks, no greetings.
+- **Motion:** only a brief color transition when a dot changes. No looping animations.
 
-## Layar (semua teks berbahasa Indonesia, di `strings.xml`)
-1. **Kalender (utama):** 12 kolom bulan x 31 baris tanggal, setahun terlihat sekaligus. Hari kosong abu-abu, tanggal yang tidak ada dibiarkan kosong, hari ini diberi ring, hari depan redup dan terkunci. Titik yang punya deskripsi diberi tanda kecil. Tahun bisa diganti.
-2. **Panel isi hari (bottom sheet):** tanggal lengkap, 6 pilihan mood, kolom multi-baris "Apa yang bikin kamu merasa begini?", simpan, hapus dengan konfirmasi, serta panah ke hari sebelum/sesudahnya. Mood wajib, deskripsi opsional tanpa batas panjang. Teks yang belum disimpan tidak boleh hilang diam-diam saat pindah hari, panel ditutup, atau layar diputar.
-3. **Cerita Mood:** daftar entri yang punya deskripsi, terbaru di atas, dengan warna mood, tanggal, dan isi. Ketuk untuk membuka panel yang sama.
+## Screens (all text in English, in `strings.xml`)
+1. **Calendar (main):** 12 month columns x 31 date rows, with the whole year visible at once. Empty days are gray, nonexistent dates are left blank, today gets a ring, future days are dimmed and locked. Dots with a description get a small mark. The year can be changed.
+2. **Day sheet (bottom sheet):** full date, 6 mood options, a multi-line field "What made you feel this way?", save, delete with confirmation, and arrows to the previous/next day. Mood is required; the description is optional with no length limit. Unsaved text must not be silently lost when changing days, closing the sheet, or rotating the screen.
+3. **Mood Stories:** a list of entries with a description, newest first, with mood color, date, and content. Tap to open the same sheet.
 
-## Fase
+## Phases
 
-### Fase 1: setup proyek
-Kerangka proyek sesuai bagian Teknologi dan Privasi, `.gitignore` Android, dan satu Activity Compose yang menampilkan teks "Moodling". Belum ada database atau fitur; Room ditambahkan di fase 2.
+### Phase 1: project setup
+A project skeleton following the Technology and Privacy sections, an Android `.gitignore`, and one Compose Activity showing the text "Moodling". No database or features yet; Room is added in phase 2.
 
-Lolos jika:
-- `.\gradlew.bat assembleDebug` dan `.\gradlew.bat lintDebug` berhasil.
-- APK ada di `app/build/outputs/apk/debug/`.
-- Manifest hasil merge tidak memuat izin `INTERNET`.
+Passes if:
+- `.\gradlew.bat assembleDebug` and `.\gradlew.bat lintDebug` succeed.
+- The APK exists in `app/build/outputs/apk/debug/`.
+- The merged manifest does not contain the `INTERNET` permission.
 
-### Fase 2: database dan validasi
-Entity, DAO, database, dan validasi. Lolos jika tes simpan, edit, hapus, mood di luar 1..6, dan tanggal depan semuanya berhasil.
+### Phase 2: database and validation
+Entity, DAO, database, and validation. Passes if the tests for saving, editing, deleting, moods outside 1..6, and future dates all succeed.
 
-### Fase 3: kalender
-Layar Kalender dari data database. Lolos jika tes tahun kabisat, tanggal yang tidak ada, dan penanda hari ini berhasil.
+### Phase 3: calendar
+The Calendar screen from database data. Passes if the tests for leap years, nonexistent dates, and the today marker succeed.
 
-### Fase 4: panel mood dan deskripsi
-Panel lengkap. Lolos jika data tetap ada setelah aplikasi ditutup paksa dan teks yang belum disimpan terlindungi.
+### Phase 4: mood and description sheet
+The complete sheet. Passes if data is still there after the app is force closed and unsaved text is protected.
 
-### Fase 5: kalender per bulan
-Menggantikan kisi 12 x 31 dari fase 3. Bagian ini mengalahkan deskripsi kisi lama di "Layar" dan "Arahan desain"; aturan warna, lubang cerita, ring hari ini, dan hari depan tetap sama.
+### Phase 5: calendar by month
+Replaces the 12 x 31 grid from phase 3. This section overrides the old grid description in "Screens" and "Design direction"; the rules for color, story holes, the today ring, and future days stay the same.
 
-- **Tampilan tahun:** 12 blok bulan, 3 kolom x 4 baris. Tiap blok punya nama bulan singkat (Jan, Feb, Mar, Apr, Mei, Jun, Jul, Agu, Sep, Okt, Nov, Des) di atas kisi 7 kolom. Kolom adalah hari, mulai Minggu, jadi tanggal 1 bergeser sesuai harinya. Setahun terlihat sekaligus tanpa digulir di layar 393x851dp.
-- **Tampilan bulan:** mengetuk satu blok membuka bulan itu dengan titik besar bernomor tanggal, label hari (Min sampai Sab), dan panah bulan sebelum/sesudah. Mengetuk titik membuka panel hari. Tombol kembali menuju tampilan tahun.
-- Di tampilan tahun, area sentuhnya adalah blok bulan, bukan titik, karena titiknya terlalu kecil untuk jari.
-- Bulan setelah bulan ini tidak bisa dibuka. Tampilan dan bulan terpilih bertahan saat layar diputar.
+- **Year view:** 12 month blocks, 3 columns x 4 rows. Each block has a short month name (Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec) above a 7-column grid. Columns are weekdays starting on Sunday, so the 1st shifts according to its weekday. The whole year is visible at once without scrolling on a 393x851dp screen.
+- **Month view:** tapping a block opens that month with large date-numbered dots, weekday labels (Sun to Sat), and previous/next month arrows. Tapping a dot opens the day sheet. The back button leads to the year view.
+- In the year view, the touch target is the month block, not the dot, because the dots are too small for fingers.
+- Months after the current month cannot be opened. The view and selected month survive screen rotation.
 
-Lolos jika tes posisi tanggal 1, bulan 6 minggu, Februari kabisat dan bukan, serta pergantian Desember ke Januari berhasil, dan kedua tampilan sudah dicek di HP.
+Passes if the tests for the position of the 1st, 6-week months, leap and non-leap February, and the December to January transition succeed, and both views have been checked on a phone.
 
-### Fase 6: kalender goal
-Pengguna membuat goal bernama dengan tanggal mulai dan tanggal target, lalu melihat setiap hari menuju target sebagai titik berwarna mood.
+### Phase 6: goal calendar
+The user creates a named goal with a start date and target date, then sees every day leading to the target as a mood-colored dot.
 
-- **Tabel `goals`:** `id` (kunci otomatis), `name` (wajib, tidak kosong), `startDate` dan `targetDate` (TEXT ISO; target setelah mulai). Room naik ke versi 2 dengan migrasi 1 ke 2 yang dites; tabel `entries` tidak berubah dan tidak boleh hilang.
-- **Mood tidak disalin.** Titik goal membaca `entries` yang sama dengan kalender, jadi mengisi mood di satu tempat langsung tampil di tempat lain.
-- **Daftar goal:** nama, sisa hari, dan persen. Bisa lebih dari satu goal. Tambah, ubah, dan hapus dengan konfirmasi; menghapus goal tidak menghapus mood.
-- **Layar goal:** nama, satu titik per hari dari mulai sampai target (keduanya dihitung), lalu "64 hari lagi · 28%". Aturan warna, lubang cerita, ring hari ini, dan hari depan sama dengan kalender. Mengetuk hari ini atau hari lampau membuka panel hari.
-- **Hitungan:** sisa hari = target dikurangi hari ini, minimal 0. Persen = hari yang sudah lewat dibagi jumlah hari dari mulai ke target, dibulatkan ke bawah, dibatasi 0 sampai 100. Sebelum tanggal mulai tampil "Belum mulai"; setelah target tampil "Selesai".
+- **Table `goals`:** `id` (automatic key), `name` (required, not empty), `startDate` and `targetDate` (TEXT ISO; target after start). Room moves to version 2 with a tested 1 to 2 migration; the `entries` table does not change and must not be lost.
+- **Moods are not copied.** Goal dots read the same `entries` as the calendar, so filling in a mood in one place shows up in the other right away.
+- **Goal list:** name, days left, and percent. There can be more than one goal. Add, edit, and delete with confirmation; deleting a goal does not delete moods.
+- **Goal screen:** name, one dot per day from start to target (both included), then "Days left: 64 · 28%". The rules for color, story holes, the today ring, and future days are the same as in the calendar. Tapping today or a past day opens the day sheet.
+- **Calculation:** days left = target minus today, at least 0. Percent = days elapsed divided by the number of days from start to target, rounded down, clamped to 0 to 100. Before the start date it shows "Not started"; after the target it shows "Completed".
 
-Lolos jika tes hitungan (hari mulai, tengah, target, sebelum, sesudah, lintas tahun, kabisat), validasi, dan migrasi berhasil, serta sudah dicek di HP.
+Passes if the tests for calculation (start day, middle, target, before, after, across years, leap year), validation, and migration succeed, and it has been checked on a phone.
 
-### Fase 7: penyelesaian
-Cerita Mood, pemeriksaan akhir dark mode di semua layar, label TalkBack, export/import JSON (mood dan goal) lewat pemilih file sistem (import divalidasi seluruhnya sebelum menulis, dan meminta konfirmasi sebelum menimpa), serta README. Lolos jika alur lengkap berjalan di emulator atau HP.
+### Phase 7: finishing
+Mood Stories, a final dark mode check on all screens, TalkBack labels, JSON export/import (moods and goals) through the system file picker (import is fully validated before writing, and asks for confirmation before overwriting), and the README. Passes if the full flow works on an emulator or phone.
 
-## Di luar cakupan
-Notifikasi pengingat, grafik statistik, foto, widget, wallpaper layar kunci, kunci PIN, ganti tema palet, dan beberapa catatan per hari.
+## Out of scope
+Reminder notifications, statistics charts, photos, widgets, lock screen wallpaper, PIN lock, palette switching, and multiple entries per day.

@@ -9,13 +9,13 @@ import java.time.YearMonth
 class StoryGroupingTest {
 
     @Test
-    fun cerita_dikelompokkan_per_bulan_terbaru_di_atas_dan_tanpa_kosong() {
+    fun stories_are_grouped_by_month_newest_first_without_empty_ones() {
         val entries = listOf(
-            MoodEntry("2025-04-02", 4, "April awal", 1L),
+            MoodEntry("2025-04-02", 4, "Early April", 1L),
             MoodEntry("2025-06-05", 5, "", 2L),
-            MoodEntry("2025-06-15", 6, "Juni pertengahan", 3L),
-            MoodEntry("2025-06-01", 3, "Juni awal", 4L),
-            MoodEntry("2024-12-31", 2, "Akhir tahun lalu", 5L),
+            MoodEntry("2025-06-15", 6, "Mid June", 3L),
+            MoodEntry("2025-06-01", 3, "Early June", 4L),
+            MoodEntry("2024-12-31", 2, "End of last year", 5L),
             MoodEntry("2025-06-10", 4, "   ", 6L),
         )
 
@@ -30,7 +30,7 @@ class StoryGroupingTest {
     }
 
     @Test
-    fun daftar_kosong_menghasilkan_nol_grup() {
+    fun empty_list_produces_no_groups() {
         assertTrue(groupStoriesByMonth(emptyList()).isEmpty())
     }
 }

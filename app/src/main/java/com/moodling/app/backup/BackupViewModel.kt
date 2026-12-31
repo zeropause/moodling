@@ -74,7 +74,7 @@ class BackupViewModel(
                 )
                 withContext(Dispatchers.IO) {
                     val stream = contentResolver.openOutputStream(uri, "wt")
-                        ?: throw IOException("Tidak dapat membuka berkas tujuan.")
+                        ?: throw IOException("Could not open the destination file.")
                     backupRepository.writeUtf8(stream, json)
                 }
                 _uiState.value = _uiState.value.copy(
@@ -104,7 +104,7 @@ class BackupViewModel(
             try {
                 val jsonText = withContext(Dispatchers.IO) {
                     val stream = contentResolver.openInputStream(uri)
-                        ?: throw IOException("Tidak dapat membuka berkas cadangan.")
+                        ?: throw IOException("Could not open the backup file.")
                     stream.use { backupRepository.readUtf8WithLimit(it) }
                 }
                 val payload = BackupCodec.decodeAndValidate(jsonText, today = today)

@@ -24,7 +24,7 @@ class GoalMigrationTest {
     private val testDbName = "migration-test.db"
 
     @Test
-    fun migrasi_1_ke_2_menjaga_entries_dan_menambah_goals() = runBlocking {
+    fun migration_1_to_2_keeps_entries_and_adds_goals() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val dbFile = context.getDatabasePath(testDbName)
         dbFile.parentFile?.mkdirs()
@@ -32,13 +32,13 @@ class GoalMigrationTest {
 
         val schema1File = File("schemas/com.moodling.app.data.MoodlingDatabase/1.json")
         val schema2File = File("schemas/com.moodling.app.data.MoodlingDatabase/2.json")
-        assertTrue("1.json harus ada", schema1File.exists())
-        assertTrue("2.json harus ada", schema2File.exists())
-        assertTrue("2.json harus memuat tabel goals", schema2File.readText().contains("\"tableName\": \"goals\""))
+        assertTrue("1.json must exist", schema1File.exists())
+        assertTrue("2.json must exist", schema2File.exists())
+        assertTrue("2.json must contain the goals table", schema2File.readText().contains("\"tableName\": \"goals\""))
 
-        val longDesc = "Cerita panjang 😊🎉 ".repeat(200)
+        val longDesc = "Long story 😊🎉 ".repeat(200)
 
-        // Buat berkas SQLite versi 1 sesuai skema 1.json (hanya tabel entries).
+        // Create a version 1 SQLite file matching schema 1.json (entries table only).
         val helperConfig = SupportSQLiteOpenHelper.Configuration.builder(context)
             .name(testDbName)
             .callback(object : SupportSQLiteOpenHelper.Callback(1) {
@@ -64,7 +64,7 @@ class GoalMigrationTest {
         v1Helper.writableDatabase.use { v1Db ->
             v1Db.execSQL(
                 "INSERT INTO entries (date, mood, description, updatedAt) VALUES (?, ?, ?, ?)",
-                arrayOf("2025-12-29", 5, "Tenang dan hangat 🌤️", 1000L),
+                arrayOf("2025-12-29", 5, "Calm and warm 🌤️", 1000L),
             )
             v1Db.execSQL(
                 "INSERT INTO entries (date, mood, description, updatedAt) VALUES (?, ?, ?, ?)",
@@ -73,7 +73,7 @@ class GoalMigrationTest {
         }
         v1Helper.close()
 
-        // Buka dengan Room versi 2 dan jalankan MIGRATION_1_2 (Room memvalidasi skema otomatis saat dibuka).
+        // Open with Room version 2 and run MIGRATION_1_2 (Room validates the schema automatically on open).
         val db = Room.databaseBuilder(context, MoodlingDatabase::class.java, testDbName)
             .addMigrations(MoodlingDatabase.MIGRATION_1_2)
             .allowMainThreadQueries()
@@ -82,7 +82,7 @@ class GoalMigrationTest {
         try {
             val entry1 = db.moodEntryDao().getByDate("2025-12-29")
             assertEquals(5, entry1?.mood)
-            assertEquals("Tenang dan hangat 🌤️", entry1?.description)
+            assertEquals("Calm and warm 🌤️", entry1?.description)
             assertEquals(1000L, entry1?.updatedAt)
 
             val entry2 = db.moodEntryDao().getByDate("2025-12-30")
@@ -92,7 +92,7 @@ class GoalMigrationTest {
 
             val goalId = db.goalDao().insert(
                 GoalEntity(
-                    name = "Lari pagi",
+                    name = "Morning run",
                     startDate = "2026-01-01",
                     targetDate = "2026-02-01",
                 ),
@@ -100,7 +100,7 @@ class GoalMigrationTest {
             val goals = db.goalDao().observeAll().first()
             assertEquals(1, goals.size)
             assertEquals(goalId, goals.first().id)
-            assertEquals("Lari pagi", goals.first().name)
+            assertEquals("Morning run", goals.first().name)
         } finally {
             db.close()
         }

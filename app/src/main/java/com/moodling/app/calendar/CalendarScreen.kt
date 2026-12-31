@@ -262,7 +262,7 @@ private fun MonthMiniBlock(
             val outlineStroke = 0.9.dp.toPx()
             val ringStroke = 1.25.dp.toPx()
             val ringGap = maxOf(1.2.dp.toPx(), cellPx * 0.08f)
-            // Tepi kiri titik kolom pertama sejajar 0f (nama bulan) dan tepi kanan kolom terakhir sejajar size.width.
+            // The left edge of first-column dots aligns with 0f (month name) and the right edge of the last column with size.width.
             val firstCenterX = dotRadius
             val lastCenterX = size.width - dotRadius
             val stepX = (lastCenterX - firstCenterX) / (DAYS_IN_WEEK - 1)
@@ -576,7 +576,7 @@ private fun MonthDayCell(
             )
         }
 
-        // Penanda cerita di tampilan bulan: manik kecil berlubang tepat di bawah titik.
+        // Story marker in the month view: a small hollow bead directly below the dot.
         Spacer(modifier = Modifier.height(2.dp))
         Box(
             modifier = Modifier.size(7.dp),
