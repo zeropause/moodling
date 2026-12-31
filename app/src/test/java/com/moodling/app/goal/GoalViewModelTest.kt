@@ -66,7 +66,7 @@ class GoalViewModelTest {
         viewModel.confirmDeleteGoal()
 
         withTimeoutOrNull(2_000) {
-            viewModel.goals.first { it.isEmpty() }
+            goalRepository.observeAll().first { it.isEmpty() }
         }
         assertNull(goalRepository.getById(goal.id))
         val entry = moodRepository.getByDate("2026-05-05")

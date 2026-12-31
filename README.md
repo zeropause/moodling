@@ -49,6 +49,25 @@ Prerequisites: JDK 21 and the Android SDK with platform `android-34` and `build-
 - The lint report is created at `app/build/reports/lint-results-debug.html`.
 - JVM unit tests use Robolectric (SDK 34), an in-memory Room database, and a SQLite migration test from version 1 to 2.
 
+## Releases
+
+GitHub Actions runs the tests, debug build, and lint on every push; the debug APK is attached to the run as an artifact. Pushing a `v*` tag also builds a signed APK and publishes it to GitHub Releases:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+One-time setup: create a signing key and store it as repository secrets.
+
+```sh
+keytool -genkeypair -keystore moodling.jks -storetype PKCS12 -alias moodling -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Moodling"
+base64 -w0 moodling.jks | gh secret set KEYSTORE_BASE64
+gh secret set KEYSTORE_PASSWORD
+```
+
+Keep a backup of `moodling.jks` and its password outside git. Without them, new versions cannot be installed over an existing install.
+
 ## Current limitations
 
 - No daily reminders or notifications.
